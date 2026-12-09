@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "Uniform Finiteness and Multi-Edge Sharpness Barriers for the Tree Conjecture in Network Creation Games"
+message: "If you use this manuscript or pure-Python verification suite, please cite it as below."
+type: software
+date-released: "2026-12-09"
+repository-code: "https://github.com/mfflanag1/network-creation-tree-conjecture"
+authors:
+  - family-names: "Flanagan"
+    given-names: "Maxwell"
+keywords:
+  - algorithmic-game-theory
+  - network-creation-games
+  - tree-conjecture
+  - uniform-finiteness
+  - computer-assisted-proofs
+license: MIT

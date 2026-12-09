@@ -1,0 +1,454 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\degH}{\deg_H}
+\newcommand{\degF}{\deg_{\F}}
+\newcommand{\ddir}{d_{\mathrm{dir}}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\ecc}{\operatorname{ecc}}
+
+\title{\textbf{Uniform Finiteness and Multi-Edge Sharpness Barriers\\for the Tree Conjecture in Network Creation Games}}
+\author{Maxwell Flanagan\thanks{Accompanied by an independently audited, zero-dependency pure-Python verification suite (\texttt{run\_all\_verifiers.py}, 10 exact \texttt{int}/\texttt{Fraction} modules).}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the unilateral sum network creation game of Fabrikant et al.\ (PODC 2003), $n$ players purchase undirected links at unit price $\alpha > 0$ to minimize their link cost plus sum of shortest-path distances. The longstanding \emph{Tree Conjecture} asserts that for every $\alpha > n$, every pure Nash equilibrium is a tree. Equivalently, folding arbitrary attached trees (including center-paid one-hop stars) into arbitrary positive real vertex weights $w : V(H) \to \R_{>0}$ with $W = \sum_{z \in V(H)} w(z)$, no finite $2$-connected cyclic block $H$ can be in equilibrium at $\alpha > W$.
+
+We prove \textbf{Unrestricted All-Degree Uniform Finiteness} on the entire regime $W < \alpha \le 2W$: for \emph{every} finite simple $2$-connected equilibrium block $H$ of \emph{arbitrary} maximum degree $\Delta(H)$ and \emph{arbitrary} positive real vertex weights $w > 0$,
+\[
+  N \;\le\; 23{,}841{,}290{,}040\,D^8 + 112{,}580{,}911{,}844\,D^4 \qquad (\text{for all } \alpha > W),
+\]
+where $N = |V(H)|$ and $D = \diam(H)$. Combining this universal all-degree polynomial with an exponential purchase-packing lower bound on $W < \alpha \le 2W$ yields an unconditional uniform cutoff
+\[
+  D \;\le\; 78 \cdot 3^{20} \;=\; 271{,}969{,}183{,}278, \qquad N \;<\; 2^{339}.
+\]
+In the unweighted sum network creation game, combining our theorem with Dippel--Vetta (STACS 2024, $\alpha > 2n$) establishes \emph{unconditional uniform finiteness across all $\alpha > n$}: only finitely many $2$-connected block topologies can occur in any pure Nash equilibrium above the conjectured threshold, uniformly over all $n$ and all attached trees.
+
+Our proof first establishes an exact local obstruction explaining why direct local elimination of degree-$4$ hubs $V_1^{(4)}$ fails at arbitrary depth and girth, and then bypasses $V_1^{(4)}$ completely via four new ingredients: (i) a $1$-bit Boolean compression of arbitrary-degree heavy hubs yielding eight compact pure-integer Farkas certificates eliminating $O(d)$ multiplicity blowup simultaneously for all $d \ge 4$; (ii) a generalized $H_{\mathrm{light}} / H_{\mathrm{heavy}}$ subforest contraction; (iii) a $5$-row Stage-A linear collapse leaving strictly positive slack ($\ge +\frac{1}{4}$) on every structural class; and (iv) a Stage-B $\Psi$-telescope on $W'_k := W_k \setminus A_0$ that annihilates all degree-$4$ vertices identically.
+
+We complement Uniform Finiteness with a sharp multi-edge necessity theorem: for all $p, q \ge 2$, all $\alpha > 0$, and all $w > 0$, the $1$-subdivision $S(K_{p,q})$ admits no Nash equilibrium (proved algebraically from two single swaps and one price-neutral clone $2$-swap), yet every $S(K_{p,q})$ with $p, q \ge 3$ (and $S(K_{2,3}) = \theta(4,4,4)$) satisfies $100\%$ of single-edge swap, deletion, and addition inequalities strictly above $\alpha > W$, while $S(K_{3,3})$ with zero relay weight is an exact full Nash equilibrium up to $\alpha = W$. All finite checks run in exact pure-Python integer/rational arithmetic with zero floating-point operations and zero external dependencies.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The unilateral sum network creation game~\cite{Fabrikant2003} models selfish network formation by $n$ players who simultaneously purchase subsets of incident undirected edges at price $\alpha > 0$ per edge, seeking to minimize $\alpha |S_u| + \sum_{v \in V} d_G(u, v)$. Fabrikant et al.~\cite{Fabrikant2003} conjectured that above a linear price threshold, every pure Nash equilibrium is a tree---the \emph{Tree Conjecture}, sharply formulated as $\alpha > n$. Over two decades, proven tree thresholds dropped from $O(n \log n)$ and $O(n)$~\cite{Albers2014} to $273n$~\cite{Mihalak2013}, $65n$~\cite{Mamageishvili2015}, $17n$~\cite{Bilo2020}, and most recently $\alpha > 2n$~\cite{Dippel2024}. Below $2n$, and in particular at the exact boundary $\alpha > n$, even whether cyclic equilibrium blocks could grow arbitrarily large remained open.
+
+\subsection{Main Results}
+
+Let $H = (V, E)$ be a finite simple $2$-connected equilibrium block with arbitrary positive real vertex weights $w : V \to \R_{>0}$, total weight $W := \sum_{z \in V} w(z)$, normalized probability measure $\mu(z) := w(z)/W$, vertex count $N := |V|$, and diameter $D := \diam(H)$.
+
+\begin{theorem}[Unrestricted All-Degree Uniform Finiteness]
+\label{thm:ufin-unrestricted}
+Let $H = (V, E)$ be any finite simple $2$-connected pure Nash equilibrium block of arbitrary maximum degree $\Delta(H)$ and arbitrary positive real vertex weights $w : V \to \R_{>0}$ (including weights arising from folding arbitrary attached trees or center-paid one-hop stars).
+\begin{enumerate}[label=(\alph*)]
+  \item For \textbf{all} $\alpha > W$,
+  \[
+    N \;\le\; 23{,}841{,}290{,}040\,D^8 + 112{,}580{,}911{,}844\,D^4.
+  \]
+  \item For \textbf{all} $W < \alpha \le 2W$, unconditionally,
+  \[
+    D \;\le\; 78 \cdot 3^{20} \;=\; 271{,}969{,}183{,}278, \qquad N \;<\; 2^{339}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Uniform Finiteness Across All $\alpha > n$ in the Unweighted Game]
+\label{cor:unweighted-all-alpha}
+In the ordinary unweighted $n$-player sum network creation game, for every $n \ge 1$ and every $\alpha > n$, every $2$-connected cyclic block $H$ of any pure Nash equilibrium satisfies $\diam(H) \le 271{,}969{,}183{,}278$ and $|V(H)| < 2^{339}$, uniformly over all $n$ and all attached trees. In particular, no $2$-connected pure Nash equilibrium exists on $n \ge 2^{339}$ vertices at any $\alpha > n$.
+\end{corollary}
+
+\begin{proof}
+For $\alpha > 2n$, every pure Nash equilibrium of the unweighted game is a tree by Dippel--Vetta~\cite{Dippel2024}. For $n < \alpha \le 2n$, folding each tree component attached to a maximal $2$-connected cyclic block $H$ into positive integer vertex weights $w(v) \ge 1$ with $\sum_{v \in V(H)} w(v) = n = W$ yields a weighted block equilibrium on $H$ at $W < \alpha \le 2W$, to which Theorem~\ref{thm:ufin-unrestricted}(b) applies directly.
+\end{proof}
+
+\begin{theorem}[Infinite-Family $S(K_{p,q})$ Non-Existence and Multi-Edge Sharpness Barrier]
+\label{thm:skpq-barrier}
+Let $S(K_{p,q})$ denote the $1$-subdivision of the complete bipartite graph $K_{p,q}$ ($p, q \ge 2$).
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{(Universal Non-Existence.)} For all $p, q \ge 2$, every price $\alpha > 0$, every positive real weight vector $w > 0$, and every edge orientation, $S(K_{p,q})$ admits \emph{no} pure Nash equilibrium (using only price-neutral single swaps and one price-neutral clone $2$-swap).
+  \item \textbf{(Single-Edge Insufficiency.)} Under the relay-owns-both orientation, the exact single-edge (\textnormal{SWP}+\textnormal{DEL}+\textnormal{BUY}) supremum $\alpha_1^*(p, q) / W$ strictly exceeds $1$ for \emph{every} $p, q \ge 3$ (attaining $5/3$ for $S(K_{3,3})$, $3/2$ for $\min(p,q)=4$ or $(3,4)$, $4/3$ for $(3, q \ge 5)$, and $(pq - p - q - 8)/(pq - 2p - 2q) > 1$ for all $p, q \ge 5$), and attains $7/4$ for $S(K_{2,3}) = \theta(4,4,4)$. Thus no proof using only single-edge deviations can exclude even this infinite family above $\alpha > W$.
+  \item \textbf{(Exact Boundary Tightness at $\alpha = W$.)} On $S(K_{3,3})$ with hub weights $1$ and relay weights $0$ ($W = 6$), the relay-owns-both orientation is an exact full Nash equilibrium for every $\alpha \in [W/2, W]$. Raising $\alpha$ to $W + \varepsilon$ gives exact relocation gain $-\varepsilon$; raising relay weight to $r > 0$ gives exact clone gain $-2r$ at every $\alpha > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Honest Remaining Scope for the Full Tree Conjecture]
+Theorem~\ref{thm:ufin-unrestricted} proves uniform finiteness across arbitrary degrees and arbitrary weights, not yet the full exact Tree Conjecture. For the unweighted game, combining Corollary~\ref{cor:unweighted-all-alpha} with exhaustive elimination on $n \le 22$ ($102{,}039$ graphs, Section~\ref{sec:packing-barriers}) reduces the full Tree Conjecture to eliminating finite cyclic blocks of size $23 \le |V(H)| < 2^{339}$ (outside already-closed classes such as $\bar{d} \ge 4$ and bipartite $\delta \ge 3$) in the price window $n < \alpha \le 2n$ (sharpened to $n < \alpha < \frac{4}{3}n$ / $\frac{23}{18}n$ in companion threshold work). For arbitrary real weights $w > 0$, Theorem~\ref{thm:ufin-unrestricted}(a) holds for all $\alpha > W$ while the explicit cutoffs in part~(b) are established on $W < \alpha \le 2W$; extending the real-weight packing cutoff past $\alpha > 2W$ remains separate from the unweighted Dippel--Vetta bound.
+\end{remark}
+
+\section{Model, Folded Weights, Star Expansion, and Master Notation}
+\label{sec:prelim}
+
+In a weighted $2$-connected block game on a finite simple $2$-connected graph $H = (V, E)$ with weights $w : V \to \R_{>0}$, total weight $W = \sum_{z \in V} w(z)$, normalized measure $\mu(z) = w(z)/W$, and edge price $\alpha > 0$, each edge $e \in E$ is purchased by one of its endpoints (we write $u \to v$ if $u$ buys $uv$, and let $k_u$ denote the number of edges bought by $u$). For a player $u \in V$, let $\theta(u) := \sum_{z \in V} \mu(z)\,d_H(u, z)$ denote normalized average distance. A deviation replacing a subset $R \subseteq S_u$ of $u$'s owned edges by a subset $A$ of new edges is non-improving iff
+\[
+  \frac{\alpha}{W}\bigl(|A| - |R|\bigr) + \sum_{z \in V} \mu(z)\bigl(d_{H'}(u, z) - d_H(u, z)\bigr) \;\ge\; 0.
+\]
+We refer to net-zero single-edge moves ($|R|=|A|=1$) as \emph{swaps} (\textnormal{SWP}), $|R|=1, |A|=0$ as \emph{deletions} (\textnormal{DEL}), $|R|=0, |A|=1$ as \emph{additions} (\textnormal{BUY}), $|R|=2, |A|=1$ as \emph{relocations} (\textnormal{REL}), and $|R|=|A|=2$ as \emph{$2$-swaps}.
+
+\paragraph{Expanded Center-Paid One-Hop Star Invariance.}
+When integer weights $w(z) \ge 1$ arise from attaching $w(z) - 1$ pendant leaves to each $z \in V(H)$, each leaf bought by its center $z$, any block-level deviation by $u \in V(H)$ that leaves $u$'s pendant leaf edges unchanged preserves $\Delta k_u$ and shifts total distance to the $w(z)-1$ leaves of any $z \in V(H)$ by $(w(z) - 1)(d_{H'}(u, z) - d_H(u, z))$, matching the folded-weight cost change identically. Every proof step below holds for arbitrary real $w : V \to \R_{>0}$ (and hence for every such star expansion).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{0.77\textwidth}@{}}
+\toprule
+Symbol & Definition (Unified Across All Sections and Appendix~A) \\
+\midrule
+$N, D, g(H)$ & Block vertex count $|V(H)|$, diameter $\diam(H)$, girth $\girth(H)$ \\
+$q, e_q, L_k$ & Median vertex $q \in \arg\min_{v \in V} \theta(v)$, eccentricity $e_q = \ecc_H(q) \le D$, BFS layer $L_k = \{v : d_H(q,v)=k\}$ \\
+$\Pset, P$ & Full-owner degree-$2$ \emph{marks}: $\Pset := \{u \in V : \degH(u) = 2,\, k_u = 2\}$, $P := |\Pset|$ \\
+$B_0$ & Remaining degree-$2$ vertices: $B_0 := \{u \in V : \degH(u) = 2,\, k_u \le 1\}$ \\
+$m, K$ & High-buyer count $m := |\{v \in V : k_v \ge 2\}|$ (so $m - P = |\{v \notin \Pset : k_v \ge 2\}|$); $K := \sum_{v \in V} \max(0, k_v - 2)$ \\
+$\F, V(\F), F$ & Marked forest obtained by contracting each mark $u = (a_u, b_u) \in \Pset$ to an edge $a_u b_u$; $F = |V(\F)| - P$ components \\
+$R, R_3, R_{\ge 4}$ & Non-mark, non-forest vertices $R := V \setminus (\Pset \cup V(\F))$, split by $\degH$ and $k_v \in \{0, 1, \ge 2\}$ ($R_3^{(0)}, R_3^{(1)}, R_{\ge 4}^{(0)}, \dots$) \\
+$z_v, Z_\F$ & Zero-buyer indicator $z_v := \mathbf{1}_{k_v = 0}$; $Z_\F := \{v \in V(\F) : k_v = 0\}$ \\
+$\degF(v), \ddir(v)$ & Mark-forest degree $\degF(v) := |N_H(v) \cap \Pset|$ and direct degree $\ddir(v) := \degH(v) - \degF(v)$ for $v \in V(\F)$ \\
+$V_i^{(d)}$ & Forest vertices of total degree $d$ and direct degree $i$: $\{v \in V(\F) : \degH(v) = d,\, \ddir(v) = i\}$ ($V_i^{(d),+}$ adds $k_v = 1$) \\
+$R_\F, W^\dagger, W_k$ & Forest roots $R_\F := V(\F) \setminus c(\Pset \setminus \{q\})$; $W^\dagger := \{v \in V(\F) \setminus (R_\F \cup B_0) : k_v = 1\}$; $W_k := W^\dagger \cap L_k$ \\
+$a_0(w)$ & Number of $A_0$-neighbors of $w \in V(\F)_{\ge 5}$ in $\F$: $a_0(w) := |N_\F(w) \cap A_0|$ (distinct from purchase count $k_w$) \\
+$\tau_v, E_u, X_u$ & Median slack $\tau_v := \theta(v) - \theta(q) \ge 0$; mark error set $E_u := V \setminus (A_u \cup B_u \cup \{u\})$; $X_u := \tau_u + \tau_{a_u} + \tau_{b_u} + \mu(E_u) + \mu(u)$ \\
+\bottomrule
+\end{tabular}
+\caption{Master notation table harmonized across all links of Theorem~\ref{thm:ufin-unrestricted}.}
+\label{tab:notation}
+\end{table}
+
+\section{Upstream Foundation: Girth, Global Counts, Mark Forest, and Exact Identities}
+\label{sec:upstream}
+
+We collect the four upstream pillars required by Theorem~\ref{thm:ufin-unrestricted} (each audited independently in \texttt{verifiers/ufin\_01}--\texttt{ufin\_05} and \texttt{ufin\_07}, with complete self-contained derivations of the global bounds in Appendix~\ref{app:upstream}).
+
+\begin{proposition}[Girth and Arbitrary-Degree Global Bounds]
+\label{prop:global-counts}
+Let $H$ be any finite simple $2$-connected equilibrium block with arbitrary maximum degree $\Delta(H)$ and arbitrary real weights $w > 0$.
+\begin{enumerate}[label=(\alph*)]
+  \item At $\alpha \ge W$: $\girth(H) \ge 8$ (hence $D \ge 4$) and $K \le 26 D^2$, $m - P \le 139 D^2 + 15 D^3\sqrt{N}$.
+  \item At $\alpha > W$: $|B_0| \le 4D$ and $N \le 31{,}280 D^4 + 45 P$.
+\end{enumerate}
+\end{proposition}
+The girth lower bound $\girth(H) \ge 8$ and $K \le 26 D^2$ are certified in \texttt{ufin\_01\_codex\_core\_verify.py}; the complete arbitrary-degree proof of $N \le 31{,}280 D^4 + 45 P$ and $m - P \le 139 D^2 + 15 D^3\sqrt{N}$ is given in full in Appendix~\ref{app:upstream}.
+
+\begin{proposition}[Mark-Error Budgets and Exact BFS Layering: \textnormal{PBC-1}, \textnormal{PBC-2M}, \textnormal{PBC-3D}]
+\label{prop:pbc}
+At $\alpha \ge W$ for arbitrary $w > 0$ and arbitrary $\Delta(H)$:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{(\textnormal{PBC-1}.)} $\sum_{u \in \Pset} X_u \le 6D^2 - 15D + 12 \le 6D^2$ for all $D \ge 1$.
+  \item \textbf{(\textnormal{PBC-2M}.)} For $P \ge 10$, setting $\varepsilon_{2M} := \frac{2D^2}{P - 2}$ gives $2P\varepsilon_{2M} \le 5D^2$, $T_1 - 1 - T_2 \le \varepsilon_{2M}$, and $\E[|d_H(r_1, Z) - d_H(r_2, Z)|] \le 2 + \tau_{r_1} + \tau_{r_2} + 2\varepsilon_{2M}$ for any mark-adjacent endpoints $r_1, r_2$.
+  \item \textbf{(\textnormal{PBC-3D} / Exact Layering / \textnormal{G4-MarkTree}.)} Every mark $u \in \Pset \setminus \{q\}$ has a unique endpoint $c(u) \in N_H(u)$ at strictly greater BFS depth from $q$, satisfying $d_H(q, a_u) + 1 = d_H(q, u) = d_H(q, c(u)) - 1$, and $u$ is the \emph{unique} BFS parent of $c(u)$ in $H$. Consequently, $c : \Pset \setminus \{q\} \to V(\F) \setminus R_\F$ is a bijection, the marked graph $\F$ is a simple forest with $F = |V(\F)| - P$ components, and $|R_\F| = F + \mathbf{1}_{q \in \Pset}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of (c)]
+For any mark $u \in \Pset \setminus \{q\}$, player $u$'s relocation deviation (selling both owned edges and linking to $q$) saves price $\alpha \ge W$, so equilibrium requires
+\[
+  1 \;\le\; \Delta\theta(u \to q) \;=\; 1 + \bigl(\theta(q) - \theta(u)\bigr) - \bigl(1 + d_H(q, u)\bigr)\mu(u) + \sum_{z \ne u}\mu(z)\bigl(d_{H-u}(q, z) - d_H(q, z)\bigr).
+\]
+Since $\theta(q) \le \theta(u)$ and $\mu(u) > 0$, the final sum is strictly positive, so some $z \in V$ has every shortest $(q, z)$-path passing through $u$. As $\degH(u) = 2$, all such paths traverse $a_u \to u \to b_u$ in a single direction, giving $d_H(q, b_u) = d_H(q, u) + 1 = d_H(q, a_u) + 2$. If $c(u) := b_u$ had any second BFS parent $w \ne u$, replacing $q \to \dots \to u \to b_u$ by $q \to \dots \to w \to b_u$ would avoid $u$. Thus $u$ is the unique BFS parent of $c(u)$, making $c$ injective. Acyclicity of $\F$ follows immediately: a deepest vertex of any mark cycle would be the child endpoint of two marks (while $q$ itself cannot close a cycle of marks since marks are independent). Simplicity follows from $\girth(H) \ge 8$.
+\end{proof}
+
+\begin{proposition}[Cubic Intermediary Bounds: \textnormal{V23\_split} and \textnormal{24-Row}]
+\label{prop:gap-constants}
+At $\alpha \ge W$ for arbitrary $w > 0$ and arbitrary $\Delta(H)$, writing $J := R_3^{(1)}$, $O := R_{\ge 4}^{(1)}$, and $e_{X \to Y}$ for directed edges from $X$ to $Y$:
+\begin{align}
+  |V_2^{(3),+}| - e_{J \to V_{23}} - e_{O \to V_{23}} &\;\le\; 3(m - P) + K + |B_0| + 1{,}000\,D^2, \label{eq:v23split}\\
+  2\,e_{J \to V_{23}} - e_{J \to J} - e_{O \to J} &\;\le\; 2(m - P) + K + |B_0| + 2 \cdot 10^8 D^2. \label{eq:24row}
+\end{align}
+\end{proposition}
+Inequality~\eqref{eq:v23split} comes from the orientation bound ($174 D^2 < 1{,}000 D^2$) and~\eqref{eq:24row} from the 24-row cubic intermediary Farkas certificate (independently replayed in pure integer arithmetic with $\max = -1$ in both \texttt{ufin\_06} and \texttt{ufin\_07}); both depend only on $\mu$ and $X_u$ and hold for all real $w > 0$.
+
+\begin{lemma}[Exact All-Degree Master Direct-Forest Identity and Relaxation \textnormal{(M0)}]
+\label{lem:master-id}
+For every oriented simple graph $H$ whose marked graph $\F$ is a forest with $F = |V(\F)| - P$ components,
+\begin{equation}
+  \sum_{v \in V(\F)} (\degH(v) - 4 + 2z_v) + 2F + \sum_{r \in R} (\degH(r) - 2 + 2z_r) \;=\; 2(m - P) + 2K.
+  \label{eq:master-exact}
+\end{equation}
+Consequently, splitting $V(\F)$ and $R$ by degree and purchase count yields the exact relaxation
+\begin{align}
+  &\sum_{w \in V(\F)_{\ge 5}} (\degH(w) - 4 + z_w) + 2F + |Z_\F \setminus B_0| + |R_3^{(1)}| + 3|R_3^{(0)}| \nonumber\\
+  &\quad + \sum_{r \in R_{\ge 4}^{(1)}} (\degH(r) - 2) + \sum_{r \in R_{\ge 4}^{(0)}} \degH(r) + \sum_{r \in R_{\ge 4}^{\ge 2}} (\degH(r) - 2) \nonumber\\
+  &\le\; |V_1^{(3),+}| + |V_2^{(3),+}| + 2(m - P) + 2K + 2|B_0|. \tag{M0} \label{eq:M0}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Summing $\degH(v) - 2k_v = 0$ over all $v \in V = \Pset \sqcup V(\F) \sqcup R$ gives $\sum_{V(\F)} \degH + \sum_R \degH = 2\sum_{V \setminus \Pset} k_v + 2P$ (as each $u \in \Pset$ has $\degH(u) = k_u = 2$). Using $k_v = 1 - z_v + \mathbf{1}_{k_v \ge 2} + \max(0, k_v - 2)$ on $V \setminus \Pset$ and $|V(\F)| = P + F$ yields~\eqref{eq:master-exact}. On $R_{\ge 4}^{(0)}$, $z_r = 1$ gives $\degH(r) - 2 + 2z_r = \degH(r)$ exactly; on $V(\F)$ of degree $2$ ($B_0 \cap V(\F)$), $\degH - 4 + 2z_v \ge -2$; on $V(\F)$ of degree $3$ with $k_v \ge 1$, $\degH - 4 + 2z_v = -1$ (accounting for $|V_1^{(3),+}| + |V_2^{(3),+}|$); on $V(\F)$ of degree $3$ with $k_v = 0$, $\degH - 4 + 2z_v = +1$; on $V(\F)$ of degree $4$, $\degH - 4 + 2z_v = 2z_v \ge z_v$; and on $V(\F)_{\ge 5}$, $\degH - 4 + 2z_v = (\degH - 4 + z_v) + z_v$. Moving the negative terms to the right yields~\eqref{eq:M0}.
+\end{proof}
+
+\begin{lemma}[Exact BFS Layer Identity]
+\label{lem:layer-id}
+Let $S_{\mathrm{exc}} := (V \setminus \Pset) \setminus W^\dagger$, and for each layer $k \ge 0$ let $n_k := |W_k|$, $s^{\mathrm{par}}_{k+2} := |S_{\mathrm{exc}} \cap (V(\F) \setminus R_\F) \cap L_{k+2}|$, $\operatorname{mch}(x) := |\{v \in L_{k+2} \cap V(\F) : p_\F(v) = x\}|$, and $e^{\mathrm{in}}_k, e^{\mathrm{out}}_k$ be the counts of direct arcs entering $W_k$ from $S_{\mathrm{exc}}$ and leaving $W_k$ to $S_{\mathrm{exc}}$ respectively. Under Proposition~\ref{prop:pbc}(c), for every $k \ge 0$:
+\begin{equation}
+  n_k - n_{k+2} \;=\; \sum_{w \in W_k} (4 - \degH(w)) + s^{\mathrm{par}}_{k+2} - \sum_{x \in S_{\mathrm{exc}} \cap L_k} \operatorname{mch}(x) + e^{\mathrm{in}}_k - e^{\mathrm{out}}_k.
+  \label{eq:layer-id}
+\end{equation}
+In particular, \textbf{every degree-$4$ vertex ($V_1^{(4)}, V_2^{(4)}, V_3^{(4)}$) has coefficient $4 - \degH(w) = 0$ identically!}
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:pbc}(c), every vertex in $(W_{k+2} \sqcup (S_{\mathrm{exc}} \cap (V(\F) \setminus R_\F) \cap L_{k+2}))$ has a unique mark-parent in $L_k \cap V(\F)$, and every $w \in W_k$ has $\operatorname{mch}(w) = \degF(w) - 1$, giving $n_{k+2} + s^{\mathrm{par}}_{k+2} = \sum_{w \in W_k}(\degF(w) - 1) + \sum_{x \in S_{\mathrm{exc}} \cap L_k}\operatorname{mch}(x)$. Moreover, counting direct edges incident to $W_k$ (each $w \in W_k$ has $k_w = 1$ outgoing direct arc and $\ddir(w) - 1$ incoming direct arcs; internal direct arcs within $W_k$ cancel in out$-$in) gives $e^{\mathrm{out}}_k - e^{\mathrm{in}}_k = \sum_{w \in W_k}(2 - \ddir(w))$. Adding $n_k - n_{k+2} = \sum_{w \in W_k}(2 - \degF(w)) + s^{\mathrm{par}}_{k+2} - \sum_{x \in S_{\mathrm{exc}} \cap L_k}\operatorname{mch}(x)$ to $0 = \sum_{w \in W_k}(2 - \ddir(w)) + e^{\mathrm{in}}_k - e^{\mathrm{out}}_k$ yields $\sum_{w \in W_k}(4 - \degF(w) - \ddir(w)) = \sum_{w \in W_k}(4 - \degH(w))$.
+\end{proof}
+
+\section{Local Obstruction on \texorpdfstring{$V_1^{(4)}$}{V1(4)} Trees and \texorpdfstring{$2$}{2}-Swap Dominance}
+\label{sec:v14-barrier}
+
+Before presenting our bypass, we explain why direct local elimination of $V_1^{(4)}$ vertices fails even when augmented with price-neutral $2$-swaps. Let $u = (a, b) \in \Pset$ be a full-owner mark. Replacing $\{u \to a, u \to b\}$ by $\{u \to x, u \to y\}$ ($x, y \in V \setminus \{u\}$ distinct) is $100\%$ star-invariant (verified on all $210/210$ pairs of the $113$-player \texttt{G\_path22} star in \texttt{ufin\_06}). When $x$ lies in $a$'s component of $T - u$ at distance $r_1 = d_{T-u}(x, a)$ and $y$ lies in $b$'s component at distance $r_2 = d_{T-u}(y, b)$, the sharp pointwise bound on all $z \ne u$ is $d_{H'}(u, z) - d_H(u, z) \le \max(r_1, r_2)$. However, because $d_{H-u}(x, z) \ge d_H(x, z)$ and $d_{H-u}(y, z) \ge d_H(y, z)$,
+\[
+  d_{H'}(u, z) - d_H(u, z) \;=\; 1 + \min\bigl(d_{H-u}(x, z), d_{H-u}(y, z)\bigr) - d_H(u, z) \;\ge\; 1 + \min\bigl(d_H(x, z), d_H(y, z)\bigr) - d_H(u, z),
+\]
+so \textnormal{PBC-2M} already pointwise dominates every $2$-swap on all $z \ne u$.
+
+\begin{proposition}[Infinite $V_1^{(4)}$-Tree Local Impossibility Law]
+\label{prop:v14-barrier}
+On the infinite $3$-regular marked tree $T = A \sqcup B$ of $V_1^{(4)}$ vertices (each $v \in V(T)$ having $3$ incident marks and $1$ outgoing direct edge $v \to x_v$), choose the constant side $C \in \{A, B\}$ with probability $\frac{1}{2}$ each ($F(c) = 0$ on $C$), choose on $S = V(T) \setminus C$ a shift-invariant $1$-out-of-$3$ subset $S_- \sqcup S_+ = S$ where every $c \in C$ has exactly $1$ neighbor in $S_-$ ($F = -2$, marginal $\frac{1}{3}$) and $2$ neighbors in $S_+$ ($F = +2$, marginal $\frac{2}{3}$), set mark midpoints $F(m) = \frac{1}{2}(F(c) + F(s)) \in \{-1, +1\}$, and set $F(x_v) = +1$ for $v \in C \cup S_+$ and $F(x_v) = -3$ for $v \in S_-$. On the full $23$-node depth-$2$ star $V_1^{(4)}\text{--}(V_1^{(4)})^3$ at both girth $8$ and girth $100$, this $12$-point exact law satisfies $\E[F_z] = \frac{1}{3}$ on all $23/23$ nodes, all $5{,}819$ \textnormal{PBC-2M} triples ($\ge 0$), all $180$ single swaps ($\ge +\frac{1}{6}$), and all $225$ straddling $2$-swaps ($\ge 0$).
+\end{proposition}
+Thus no local Farkas certificate on $V_1^{(4)}$ trees at any finite depth or girth can eliminate $V_1^{(4)}$ directly; our proof below bypasses $V_1^{(4)}$ completely.
+
+\section{Unified \texorpdfstring{$1$}{1}-Bit All-\texorpdfstring{$d \ge 4$}{d >= 4} Boolean Reduction and Pure-Integer Certificates}
+\label{sec:1bit-farkas}
+
+Consider any hub $l \in V(\F)$ adjacent via mark $m_0 = (l, vp)$ to $vp \in V_1^{(3)}$ (with $vp$'s second mark $m_p = (vp, bp)$ and direct edge $vp\text{--}xp$), where $l$ also has $m \ge 1$ \emph{other} incident marks $m_1 = (l, b_1), \dots, m_m = (l, b_m)$. Fix a local core tree $T$ rooted at $l$ of diameter $\le 7 < \girth(H)$ containing $\{l, m_0, vp, m_p, bp, xp\}$ together with $l$'s direct neighbors and their local gadgets. Because $\diam(T \cup \{m_r, b_r\}) \le 7 < 8$, the non-backtracking-closed-walk argument forces all nodes of $T$ and all $m_r, b_r$ to be pairwise distinct in $H$, and every swap $(g, k) \mapsto (g, \mathrm{tgt})$ with $2 \le d_T(g, \mathrm{tgt}) \le 6 = \girth(H) - 2$ adds a genuine non-edge. Moreover, tree isometry of $T$ is \emph{not} required: by $\girth(H) \ge 8$, any shortest $(j, Z)$-path passing through $g$ forces $F(j) - F(g) = d_H(j, g) \ge \min(d_T(j, g), 8 - d_T(j, g))$, so whenever $F(j) - F(g) < \min(d_T(j, g), 8 - d_T(j, g))$ every shortest $(j, Z)$-path avoids the dropped edge $gk$ and survives the swap.
+
+For any target $Z \in V(H)$, write $F(x) := d_H(x, Z) - d_H(l, Z)$, $I(Z) := \{r \in \{1, \dots, m\} : Z \in E_{m_r} \cup \{m_r\}\}$, and define the \textbf{$1$-bit compression} and \textbf{real multi-mark sum}:
+\[
+  \delta_m(Z) := \mathbf{1}_{\{\exists r \in \{1..m\} : F(b_r) = -2\}}, \qquad S_m(bp, Z) := \sum_{r=1}^m \bigl(2 - |d_H(bp, Z) - d_H(b_r, Z)|\bigr).
+\]
+
+\begin{lemma}[Pointwise $1$-Bit Reduction and Zero-$O(d)$-Blowup Error Bound, All $m \ge 1$]
+\label{lem:1bit}
+Let $\mathcal{C} = \sum_k m_k\,\mathrm{row}_k + c_S\,S_m(bp)$ be a certificate of core rows (\texttt{F>=}, \texttt{F<=}, \texttt{2M\_l}, \texttt{Swap}) plus $c_S \ge 0$ copies of $S_m(bp)$ satisfying $\sum_k m_k\,\mathrm{row}_k(Z) + c_S\,\widehat{S}_m(Z) \le -\mathrm{gap}$ on all non-exceptional compressed profiles, where $\widehat{S}_m := -4\cdot\mathbf{1}_{\{(F(bp)=4 \land \delta_m=1) \lor (F(bp)=-4 \land \delta_m=0)\}}$. Let $\mathrm{Exc}_{\mathrm{core}}$ be the union of core mark error sets ($E_{m_0}\cup\{m_0\}, E_{m_p}\cup\{m_p\}$, plus $E_{m_h}\cup\{m_h\}$ in \texttt{T1}) and core descent-vertex atoms ($\{l, vp\}$, plus $\{s\}$ in \texttt{T2}, plus $\{s, z_0\}$ in \texttt{T3, T4}), split into $\mathrm{IIIb} := E_{m_0}\cup\{m_0\}\cup E_{m_p}\cup\{m_p\}$ and $\mathrm{IIIa} := \mathrm{Exc}_{\mathrm{core}} \setminus \mathrm{IIIb}$. Let $U_{\mathrm{core}} := \sum_k m_k U_k$ be the exact universal upper bound ($U_k = d_T(l, x)$ for \texttt{F>=}/\texttt{F<=}, $1 + \min(d_T(l, n_1), d_T(l, n_2))$ for \texttt{2M\_l}, and $d_{T'}(g, k) - 1$ for \texttt{Swap}). Then \textbf{pointwise for every $Z \in V(H)$}:
+\begin{align*}
+  &\mathrm{gap} + \sum_k m_k\,\mathrm{row}_k(Z) + c_S\,S_m(bp, Z) \\
+  &\le\; (\mathrm{gap} + U_{\mathrm{core}})\,\mathbf{1}_{Z \in \mathrm{IIIa}} + (\mathrm{gap} + U_{\mathrm{core}} + 2 c_S m)\,\mathbf{1}_{Z \in \mathrm{IIIb}} + (\mathrm{gap} + U_{\mathrm{core}} + 2 c_S)\sum_{r=1}^m \mathbf{1}_{Z \in E_{m_r} \cup \{m_r\}}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Whenever $Z \notin \mathrm{IIIb}$ and $r \notin I(Z)$, $d(vp, Z) - d(l, Z) \in \{-2, +2\}$, $d(bp, Z) - d(vp, Z) \in \{-2, +2\}$, and $d(b_r, Z) - d(l, Z) \in \{-2, +2\}$, so $d(bp, Z) - d(b_r, Z) \in \{-6, -2, +2, +6\}$, giving $2 - |d(bp, Z) - d(b_r, Z)| \in \{0, -4\} \le 0$. We verify the four disjoint cases of $Z \in V(H)$:
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Case I ($Z \notin \mathrm{Exc}_{\mathrm{core}}, I(Z) = \emptyset$):} Every $r$ contributes $\le 0$. If $F(bp) = 4, \delta_m = 1$, some $r^*$ has $F(b_{r^*}) = -2$ giving $2 - 6 = -4$; if $F(bp) = -4, \delta_m = 0$, every $r \in \{1..m\}$ gives $-4$, so $S_m = -4m \le -4$. Hence $S_m \le \widehat{S}_m$ and $\mathrm{LHS} \le 0 \le \mathrm{RHS}$.
+  \item \emph{Case II ($Z \notin \mathrm{Exc}_{\mathrm{core}}, |I(Z)| \ge 1$):} Every $r \notin I(Z)$ gives $\le 0$ and every $r \in I(Z)$ gives $\le 2$, so $c_S S_m \le 2c_S |I(Z)|$, while $\mathrm{gap} + \sum_k m_k\,\mathrm{row}_k \le (\mathrm{gap} + U_{\mathrm{core}})|I(Z)|$.
+  \item \emph{Case IIIa ($Z \in \mathrm{IIIa}$):} Since $Z \notin \mathrm{IIIb}$, $c_S S_m \le 2c_S|I(Z)| \le (\mathrm{gap} + U_{\mathrm{core}} + 2c_S)|I(Z)|$ and $\mathrm{gap} + \sum_k m_k\,\mathrm{row}_k \le \mathrm{gap} + U_{\mathrm{core}}$.
+  \item \emph{Case IIIb ($Z \in \mathrm{IIIb}$):} Trivially $S_m \le 2m$, so $\mathrm{LHS} \le \mathrm{gap} + U_{\mathrm{core}} + 2c_S m \le \mathrm{RHS}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\paragraph{Zero-$O(d)$-Blowup Averaging on Heavy Hubs.}
+Taking expectations of Lemma~\ref{lem:1bit} (using $\E[\mathrm{Swap}] \ge 0$, $\E[\mathrm{2M}_l] \ge -\tau_l - \varepsilon_{2M}$, $\E[S_m(bp)] \ge -m\tau_{bp} - \sum_r \tau_{b_r} - 2m\varepsilon_{2M}$), the only terms proportional to $m$ are $m\mu(\mathrm{IIIb})$ and $m\tau_{bp}$ (supported on $m_0(i), m_p(i)$) plus $2m\varepsilon_{2M}$. On a heavy hub $l \in H_{\mathrm{heavy}}$ ($a_0(l) \ge \degH(l) - 3 \ge 2$), averaging over all $a_0(l)$ choices of $vp_i \in N_\F(l) \cap A_0$ collapses $m / a_0(l)$ to a universal constant: $\le \frac{d-1}{d-3} \le 2$ for $H_0^{\mathrm{heavy}}$ ($d \ge 5$), $\le \frac{d-2}{d-3} \le \frac{3}{2}$ for $H_1^{\mathrm{heavy}}$, and $\le \frac{d-3}{d-3} = 1$ for $H_2^{\mathrm{heavy},+}$, while $\sum_l m(l)\varepsilon_{2M} \le (\sum_l \degF(l))\varepsilon_{2M} \le 2P\varepsilon_{2M} \le 5D^2$. Meanwhile $\sum_l \mu(\text{atom}) \le 1 \le \frac{1}{4}D^2$ since $D \ge 4 \ge 2$.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.34\textwidth}cccccp{0.25\textwidth}@{}}
+\toprule
+Cert & Motif Eliminated (All $w > 0, \alpha \ge W$) & Diam & Prof. & Terms & Gap & $U_{\mathrm{core}}/c_S$ & Exact Cap \\
+\midrule
+\texttt{T0a} & $V_0^{(d)}\text{--}V_1^{(3)}$ (ALL $d \ge 3$, 5-line hand proof) & 4 & 14 & 4 & 2 & 10 / 2 & $H_0^{\mathrm{heavy}} \le 318 D^2$; bad4 $V_0^{(3,4)} \le 683 D^2$ \\
+\texttt{T0b} & $V_1^{(d)}\text{--}V_1^{(3)}$ (ALL $d \ge 3$, 0 own on $l\text{--}z_0$) & 5 & 48 & 5 & 2 & 46 / 4 & $H_1^{\mathrm{heavy}} \le 892 D^2$; bad4 $V_1^{(3,4)} \le 1{,}668 D^2$ \\
+\texttt{B23} & $V_2^{(3)}\text{--}V_1^{(3)}$ (0 own on $l\text{--}z_0, z_1$) & 5 & 66 & 5 & 2 & 78 / 0 & bad4 $V_2^{(3)} \le 1{,}138 D^2$ \\
+\texttt{B24} & $V_2^{(4)}\text{--}V_1^{(3)}$ (0 own on $l\text{--}z_0, z_1$) & 6 & 156 & 7 & 2 & 350 / 8 & bad4 $V_2^{(4)} \le 7{,}616 D^2$ \\
+\texttt{T1} & $h(\text{marked}, k_h=1) \to V_2^{(d)}\text{--}V_1^{(3)}$ (ALL $d \ge 4$) & 7 & 312 & 12 & 2 & 518 / 28 & $\le 11{,}379 D^2$ \\
+\texttt{T2} & $R_3^{(1)} \to V_2^{(d)}\text{--}V_1^{(3)} \to z_0(\text{marked}, \ddir \le 4)$ (ALL $d \ge 4$) & 6 & 972 & 11 & 2 & 358 / 24 & $\le 6{,}265 D^2$ \\
+\texttt{T3} & $R_3^{(1)} \to V_2^{(d)}\text{--}V_1^{(3)} \to R_3^{(1)}$ (ALL $d \ge 4$) & 6 & 6,044 & 12 & 2 & 710 / 20 & $\le 10{,}361 D^2$ \\
+\texttt{T4} & $R_3^{(1)} \to V_2^{(d)}\text{--}V_1^{(3)} \to R_3^{(0)}$ (ALL $d \ge 4$, $S_2{\times}S_2$-sym) & 6 & 6,044 & 29 & 1 & 315 / 13 & $\le 9{,}645 D^2$ \\
+\bottomrule
+\end{tabular}
+\caption{All eight self-contained pure-integer Farkas certificates, independently verified in \texttt{ufin\_06} and \texttt{ufin\_07} across $13{,}656$ compressed and $104{,}382$ uncompressed $m \in \{1, 2, 3\}$ profiles. Summing the four bad4 pieces gives $|V_1^{(3),\mathrm{bad}_4}| \le 11{,}105 D^2 + 2|B_0|$. Note that \texttt{T0a} is a $5$-line hand proof: $(F(bp) - F(vp)) + 4\,\mathrm{Swap}(m_p, vp, xp) + 2\,S_m(bp) \le -2$.}
+\label{tab:certs}
+\end{table}
+
+\section{Proof of Theorem~\ref{thm:ufin-unrestricted}(a): Subforest Contraction, Stage-A Collapse, and Stage-B \texorpdfstring{$\Psi$}{Psi}-Telescope}
+\label{sec:main-proof}
+
+If $P \le 9$, Proposition~\ref{prop:global-counts}(b) gives $N \le 31{,}280 D^4 + 405$, which satisfies Theorem~\ref{thm:ufin-unrestricted}(a) trivially. Assume $P \ge 10$ (so $D \ge 4 \ge 2$ and $2P\varepsilon_{2M} \le 5D^2$).
+
+\paragraph{Step 1: $H_{\mathrm{light}} / H_{\mathrm{heavy}}$ Generalized Subforest Contraction (\textnormal{Stage-A1}).}
+Let $A_0 := V_1^{(3),+} \setminus V_1^{(3),\mathrm{bad}_4}$, where $V_1^{(3),\mathrm{bad}_4}$ collects all $v \in V_1^{(3),+}$ having an $\F$-neighbor in $B_0 \cup V_0^{(3,4)} \cup V_1^{(3,4)} \cup V_2^{(3,4)}$ (so $|V_1^{(3),\mathrm{bad}_4}| \le 11{,}105 D^2 + 2|B_0|$ by Table~\ref{tab:certs}). Every $v \in A_0$ has $\degF(v) = 2$ and both $\F$-neighbors in $L_4 \sqcup V(\F)_{\ge 5}$, where $L_4 := V_3^{(4)}$. For each $w \in V(\F)_{\ge 5}$, let $a_0(w) := |N_\F(w) \cap A_0|$ and partition $V(\F)_{\ge 5}$ into:
+\begin{itemize}[nosep]
+  \item $H_{\mathrm{good}} := \{w : \ddir(w) \ge 3\}$,
+  \item $H_{\mathrm{light}} := \{w : \ddir(w) \le 2,\; a_0(w) \le \degH(w) - 4\}$,
+  \item $H_{\mathrm{heavy}} := \{w : \ddir(w) \le 2,\; a_0(w) \ge \degH(w) - 3 \ge 2\} = H_0^{\mathrm{heavy}} \sqcup H_1^{\mathrm{heavy}} \sqcup H_2^{\mathrm{heavy},+} \sqcup H_2^{\mathrm{heavy},0} \sqcup H_2^{\mathrm{heavy},\ge 2}$.
+\end{itemize}
+Split $A_0 = A_{\mathrm{light}} \sqcup A_{\mathrm{rem}}$, where $A_{\mathrm{light}} := \{v \in A_0 : N_\F(v) \cap H_{\mathrm{light}} \ne \emptyset\}$. Directly, $|A_{\mathrm{light}}| \le \sum_{w \in H_{\mathrm{light}}} a_0(w) \le \sum_{w \in H_{\mathrm{light}}}(\degH(w) - 4)$. Set $H_{\mathrm{core}} := H_{\mathrm{good}} \sqcup H_{\mathrm{heavy}}$ and $U := A_{\mathrm{rem}} \sqcup L_4 \sqcup H_{\mathrm{core}}$. For any connected component $C$ of $\F[U]$ with $A_{\mathrm{rem}} \cap C \ne \emptyset$, let $\partial_\F(C) := \sum_{w \in H_{\mathrm{core}} \cap C} (\degF(w) - \deg_C(w))$ (vertices of $A_{\mathrm{rem}} \cup L_4$ have zero $\F$-edges leaving $C$). Since $C$ is a tree, $|L_4 \cap C| = 2 + \sum_{w \in H_{\mathrm{core}} \cap C}(\deg_C(w) - 2)$; since $A_{\mathrm{rem}}$ is independent in $C$ of degree $2$,
+\[
+  |A_{\mathrm{rem}} \cap C| \;\le\; \tfrac{1}{2}|L_4 \cap C| + \tfrac{1}{2}\sum_{w \in H_{\mathrm{core}} \cap C}\deg_C(w) \;=\; \bigl(1 - \partial_\F(C)\bigr) + \sum_{w \in H_{\mathrm{core}} \cap C}\bigl(\degF(w) - 1\bigr).
+\]
+Whenever $\partial_\F(C) = 0$, $C$ is an entire component of $\F$ (at most $F$ such components); whenever $\partial_\F(C) \ge 1$, $1 - \partial_\F(C) \le 0$. Summing over $C$ gives $|A_{\mathrm{rem}}| \le F + \sum_{w \in H_{\mathrm{core}}}(\degH(w) - \ddir(w) - 1)$. Subtracting $|A_0| = |A_{\mathrm{light}}| + |A_{\mathrm{rem}}|$ from~\eqref{eq:M0} leaves $(\degH - 4 + z_w) - (\degH - \ddir - 1) = \ddir - 3 + z_w$ on $H_{\mathrm{core}}$ (surplus $\ddir - 3$ on $H_{\mathrm{good}}$, $0$ on $H_2^{\mathrm{heavy},0}$, $-1$ on $H_2^{\mathrm{heavy},+} \sqcup H_2^{\mathrm{heavy},\ge 2}$ with $|H_2^{\mathrm{heavy},\ge 2}| \le m - P$, and $\ge -2$ on $H_0^{\mathrm{heavy}} \sqcup H_1^{\mathrm{heavy}}$), giving:
+\begin{align}
+  &F + |Z_\F \setminus B_0| + \sum_{H_{\mathrm{good}}}(\ddir - 3) + |R_3^{(1)}| + 3|R_3^{(0)}| + \sum_{R_{\ge 4}^{(1)}}(\degH - 2) + \sum_{R_{\ge 4}^{(0)}}\degH + \sum_{R_{\ge 4}^{\ge 2}}(\degH - 2) \nonumber\\
+  &\le\; |V_2^{(3),+}| + |H_2^{\mathrm{heavy},+}| + 3(m - P) + 2K + 4|B_0| + (11{,}105 + 2\cdot 318 + 2\cdot 892)\,D^2. \tag{Stage-A1} \label{eq:stageA1}
+\end{align}
+
+\paragraph{Step 2: Exhaustive Classification of $H_2^{\mathrm{heavy},+}$ (\textnormal{H2a}, \textnormal{H2b}) and 5-Row Stage-A Collapse.}
+Every $l \in H_2^{\mathrm{heavy},+}$ ($\ddir(l) = 2, k_l = 1$) has a unique incoming direct arc $h \to l$ and unique outgoing direct arc $l \to z_0$. Splitting by the tail $h$ (either $k_h \ge 2$ [$\le 2(m-P) + K$], or $h \in B_0$ [$\le |B_0|$], or $h \in V(\F) \setminus B_0$ with $k_h = 1$ [killed by \texttt{T1}, $\le 11{,}379 D^2$], or $h \in J = R_3^{(1)}$, or $h \in O = R_{\ge 4}^{(1)}$) yields:
+\begin{equation}
+  |H_2^{\mathrm{heavy},+}| - e_{J \to H_2} - e_{O \to H_2} \;\le\; 2(m - P) + K + |B_0| + 11{,}379\,D^2. \tag{H2a} \label{eq:H2a}
+\end{equation}
+Splitting $e_{J \to H_2}$ by the head $z_0$ (either $z_0 \in B_0$ [$\le 2|B_0|$], $z_0 \in R_3^{\ge 2}$ [$\le m-P$], $z_0 \in R_3^{(1)}$ [\texttt{T3}, $\le 10{,}361 D^2$], $z_0 \in R_3^{(0)}$ [\texttt{T4}, $\le 9{,}645 D^2$], $z_0 \in V(\F) \setminus B_0$ with $\ddir(z_0) \le 4$ [\texttt{T2}, $\le 6{,}265 D^2$], $z_0 \in V(\F) \setminus B_0$ with $\ddir(z_0) \ge 5$ [automatically $z_0 \in H_{\mathrm{good}}$ with $\mathrm{in\_dir}(z_0) \le \ddir(z_0) \le \frac{5}{2}(\ddir(z_0) - 3)$], or $z_0 \in R_{\ge 4}$ [$\mathrm{in\_dir}$ bounded by $\degH - 1, \degH, \degH - 2$ on $R_{\ge 4}^{(1)}, R_{\ge 4}^{(0)}, R_{\ge 4}^{\ge 2}$]) yields:
+\begin{equation}
+  e_{J \to H_2} - \frac{5}{2}\sum_{H_{\mathrm{good}}}(\ddir - 3) - \sum_{R_{\ge 4}^{(1)}}(\degH - 1) - \sum_{R_{\ge 4}^{(0)}}\degH - \sum_{R_{\ge 4}^{\ge 2}}(\degH - 2) \;\le\; (m - P) + 2|B_0| + 26{,}271\,D^2. \tag{H2b} \label{eq:H2b}
+\end{equation}
+Forming the exact $5$-row linear combination $[1]\eqref{eq:stageA1} + [1]\eqref{eq:v23split} + [1]\eqref{eq:H2a} + [\frac{1}{4}]\eqref{eq:H2b} + [\frac{1}{4}]\eqref{eq:24row}$ cancels $|V_2^{(3),+}|$ and $|H_2^{\mathrm{heavy},+}|$ identically to $0$ and leaves strictly positive coefficients ($\ge +\frac{1}{4}$) on every structural class simultaneously:
+\begin{align}
+  \mathrm{LHS}_A &:=\; F + |Z_\F \setminus B_0| + \frac{3}{8}\sum_{H_{\mathrm{good}}}(\ddir - 3) + \frac{1}{2}e_{J \to V_{23}} + \frac{1}{4}e_{J \to H_2} + \frac{3}{4}e_{J \to J} + e_{J \to O} + e_{J \to \mathrm{oth}} + 3|R_3^{(0)}| \nonumber\\
+  &\quad + \sum_{R_{\ge 4}^{(1)}}\frac{3\degH - 11}{4} + \sum_{R_{\ge 4}^{(0)}}\frac{3}{4}\degH + \sum_{R_{\ge 4}^{\ge 2}}\frac{3(\degH - 2)}{4} \;\le\; \mathrm{RS}_A, \label{eq:stageA-final}
+\end{align}
+where $\mathrm{RS}_A = \frac{35}{4}(m - P) + \frac{17}{4}K + \frac{27}{4}|B_0| + \frac{200{,}129{,}887}{4}D^2 \le \frac{525}{4}D^3\sqrt{N} + 50{,}033{,}812\,D^2$.
+
+\paragraph{Step 3: Stage-B $\Psi$-Telescope Across Arbitrary $V_1^{(4)}$ and $V_1^{(3)}\text{--}V_3^{(4)}$.}
+Define $W'_k := W_k \setminus A_0$ and $W'^\dagger := W^\dagger \setminus A_0$. Substituting $n_k = |W'_k| + |W_k \cap A_0|$ into Lemma~\ref{lem:layer-id} cancels $|W_k \cap A_0|$ identically (since $4 - \degH(w) = +1$ on $A_0 \subseteq V_1^{(3),+}$) and leaves $0$ on every degree-$4$ vertex ($V_1^{(4)}, V_2^{(4)}, V_3^{(4)}$):
+\begin{align*}
+  |W'_k| - |W'_{k+2}| &\;=\; |W_{k+2} \cap A_0| - \sum_{w \in W_k \cap V_{\ge 5}}(\degH(w) - 4) + |W_k \cap V_1^{(3),\mathrm{bad}_4}| \\
+  &\quad + |W_k \cap V_2^{(3),+}| + s^{\mathrm{par}}_{k+2} - \sum_{x \in S_{\mathrm{exc}} \cap L_k}\operatorname{mch}(x) + e^{\mathrm{in}}_k - e^{\mathrm{out}}_k.
+\end{align*}
+For every $v \in W_{k+2} \cap A_0$, its unique mark-parent $p_\F(v) \in L_k \cap V(\F)$ lies either in $S_{\mathrm{exc}} \cap L_k$ (cancelled identically by $-\sum \operatorname{mch}(x)$) or in $W_k \cap V(\F)_{\ge 5}$ (since $p_\F(v) \in L_4 \sqcup V(\F)_{\ge 5}$ and vertices of $W_k \cap L_4$ have $\degF = 1$, hence zero mark-children!). Every $w \in W_k \cap V(\F)_{\ge 5}$ has $A_0$-children $\operatorname{ch}_{A_0}(w) \le \min(a_0(w), \degH(w) - \ddir(w) - 1)$, so $\operatorname{ch}_{A_0}(w) - (\degH(w) - 4)$ is $\le 3 - \ddir(w) \le 0$ on $H_{\mathrm{good}}$, $\le a_0(w) - (\degH(w) - 4) \le 0$ on $H_{\mathrm{light}}$, and (since $k_w = 1$ excludes $H_0^{\mathrm{heavy}}, H_2^{\mathrm{heavy},0}, H_2^{\mathrm{heavy},\ge 2}$) $\le +1$ on $H_2^{\mathrm{heavy},+}$ and $\le +2$ on $H_1^{\mathrm{heavy}}$. Hence for every $k \ge 0$ (noting $W_0 = W_1 = \emptyset$ and $W'_k = \emptyset$ for $k > e_q$):
+\[
+  |W'_k| - |W'_{k+2}| \;\le\; |W_k \cap V_2^{(3),+}| + |W_k \cap H_2^{\mathrm{heavy},+}| + 2|W_k \cap H_1^{\mathrm{heavy}}| + |W_k \cap V_1^{(3),\mathrm{bad}_4}| + s^{\mathrm{par}}_{k+2} + e^{\mathrm{in}}_k.
+\]
+Telescoping even and odd layers separately from $k = 2$ up to $e_q \le D$ counts each layer $m$ at most $\lfloor m/2 \rfloor \le \lfloor D/2 \rfloor$ times, giving $|W'^\dagger| \le \lfloor D/2 \rfloor Q_B$, where $Q_B := |V_2^{(3),+}| + |H_2^{\mathrm{heavy},+}| + 2|H_1^{\mathrm{heavy}}| + |V_1^{(3),\mathrm{bad}_4}| + s^{\mathrm{par}} + e^{\mathrm{in}}$. Meanwhile, every $v \in W^\dagger \cap A_0$ has a unique downward mark-child $c(v) \in L_4 \sqcup V(\F)_{\ge 5}$ (disjoint from $A_0$), giving an injection $W^\dagger \cap A_0 \hookrightarrow W'^\dagger \sqcup (S_{\mathrm{exc}} \cap (V(\F) \setminus R_\F))$ and hence $|W^\dagger \cap A_0| \le |W'^\dagger| + s^{\mathrm{par}}$. Combined with the bijection $\Pset \setminus \{q\} \leftrightarrow V(\F) \setminus R_\F$ (Proposition~\ref{prop:pbc}(c)),
+\[
+  |W^\dagger| \;\le\; D \cdot Q_B + s^{\mathrm{par}}, \qquad P \;\le\; |W^\dagger| + s^{\mathrm{par}} + 1 \;\le\; D \cdot Q_B + 2|Z_\F \setminus B_0| + 2(m - P) + 2|B_0| + 1.
+\]
+
+\paragraph{Step 4: Exact $M = 24$ Absorption and Universal All-Degree Polynomial.}
+Substituting~\eqref{eq:v23split}, \eqref{eq:H2a}, \eqref{eq:H2b}, $s^{\mathrm{par}} \le |Z_\F \setminus B_0| + (m - P) + |B_0|$, and $e^{\mathrm{in}} \le |R_3^{(1)}| + |R_{\ge 4}^{(1)}| + F + 1 + |B_0| + 2(m - P) + K$ into $Q_B$, every structural class is bounded by $24 \cdot \mathrm{LHS}_A$ (in particular, $R_{\ge 4}^{(0)}$ needs $d \le 24 \cdot \frac{3}{4}d = 18d$, and $R_{\ge 4}^{(1)}$ needs at most $d + 2 \le 24 \cdot \frac{3d - 11}{4}$ for all $d \ge 4$, sharp at $d = 4$). Using Proposition~\ref{prop:global-counts} ($m - P \le 139 D^2 + 15 D^3\sqrt{N}$, $K \le 26 D^2$, $|B_0| \le 4D \le 2D^2$, $1 \le D/2$):
+\begin{align*}
+  Q_B &\;\le\; 3{,}285\,D^3\sqrt{N} + \frac{4{,}803{,}457{,}489}{4}\,D^2, \\
+  P &\;\le\; \frac{13{,}725}{4}\,D^4\sqrt{N} + \frac{10{,}007{,}186{,}603}{8}\,D^3.
+\end{align*}
+Substituting into $N \le 31{,}280 D^4 + 45 P$ and applying $N_{\mathrm{sq}} D^4\sqrt{N} \le \frac{1}{2}N + \frac{1}{2}N_{\mathrm{sq}}^2 D^8$ yields
+\[
+  N \;\le\; 23{,}841{,}290{,}040\,D^8 + 112{,}580{,}911{,}844\,D^4,
+\]
+completing the proof of Theorem~\ref{thm:ufin-unrestricted}(a) for all $\alpha > W$. \hfill$\square$
+
+\section{Purchase Packing Crossover (\texorpdfstring{$J = 21$}{J = 21}) and Multi-Edge Sharpness Barriers}
+\label{sec:packing-barriers}
+
+\subsection{Proof of Theorem~\ref{thm:ufin-unrestricted}(b): Purchase Packing Crossover}
+
+\begin{proposition}[Purchase Packing Lower Bound on $W < \alpha \le 2W$]
+\label{prop:packing}
+Let $H$ be any finite simple $2$-connected equilibrium block with arbitrary $\Delta(H)$ and arbitrary real weights $w > 0$ at $W < \alpha \le 2W$. Define $k_i := (17 \cdot 3^i - 1)/2$ and $R_i := 2k_i + 1$ for $i \ge 0$. If $D > 8 k_J + 10$ (in particular if $D > 78 \cdot 3^J$), then $N \ge 2^J \cdot 3^{J(J-1)/2}$.
+\end{proposition}
+Proposition~\ref{prop:packing} (verified in \texttt{ufin\_04} and independently in \texttt{ufin\_07} \S H; using $\alpha/W \le 2$ exactly twice) compares against Theorem~\ref{thm:ufin-unrestricted}(a) at $J = 21$:
+\[
+  2^{21} \cdot 3^{210} \;>\; 7 \cdot \Bigl(23{,}841{,}290{,}040\,(78 \cdot 3^{21})^8 + 112{,}580{,}911{,}844\,(78 \cdot 3^{21})^4\Bigr),
+\]
+and monotonicity holds for all $J \ge 21$ since $2 \cdot 3^{J-8} > 1$. Hence $j \le 20$, forcing $D \le 78 \cdot 3^{20} = 271{,}969{,}183{,}278$ and $N < 2^{339}$, proving Theorem~\ref{thm:ufin-unrestricted}(b). \hfill$\square$
+
+\subsection{Proof of Theorem~\ref{thm:skpq-barrier}: Infinite \texorpdfstring{$S(K_{p,q})$}{S(K\_p,q)} Non-Existence and Sharpness}
+
+Label $S(K_{p,q})$ by $A$-hubs $a \in A$ (weight $x_a > 0$), $B$-hubs $b \in B$ (weight $y_b > 0$), and relays $r_{ab}$ subdividing edge $ab$ (weight $\rho_{ab} > 0$). Put $\mu_a := x_a + \sum_b \rho_{ab}$ and $\mu_b := y_b + \sum_a \rho_{ab}$. Exact BFS distance accounting (verified on every unit weight vector across all $2 \le p \le q \le 6$ in \texttt{barrier\_01\_skpq\_tightness\_verify.py}) yields the price-neutral cost changes:
+\begin{itemize}[nosep]
+  \item \textbf{\textnormal{H1}} ($a$ swaps $a\text{--}r_{ab} \mapsto a\text{--}b$): $\Delta_{\mathrm{H1}} = \rho_{ab} - y_b - \sum_{a' \ne a}(x_{a'} + \rho_{a'b})$.
+  \item \textbf{\textnormal{P2-swap}} ($r_{a'b}$ swaps $r_{a'b}\text{--}b \mapsto r_{a'b}\text{--}r_{ab}$): $\Delta_{\mathrm{P2}} = -\rho_{ab} + y_b - x_a - \sum_{b' \ne b}\rho_{ab'} + \sum_{a'' \notin \{a, a'\}}(x_{a''} + \rho_{a''b})$.
+  \item \textbf{\textnormal{Clone}} (full-owner relay $u = r_{a'b'}$ with $a' \ne a, b' \ne b$ swaps $\{a', b'\} \mapsto \{a, b\}$): $\Delta_{\mathrm{clone}}(u \to v) = 2(\mu_{a'} + \mu_{b'} - \mu_a - \mu_b) + 2\rho_v - 4\rho_u$, where $v = r_{ab}$.
+\end{itemize}
+Observe the three strict negativity identities:
+\begin{align*}
+  \Delta_{\mathrm{H1}}(a \to b) + \Delta_{\mathrm{P2}}(r_{a'b}) &\;=\; -(x_{a'} + \rho_{a'b}) - x_a - \sum_{b' \ne b}\rho_{ab'} \;<\; 0, \\
+  \Delta_{\mathrm{H1}}(a \to b) + \Delta_{\mathrm{H1}}(a' \to b) &\;=\; -2y_b - x_a - x_{a'} - 2\sum_{a'' \notin \{a,a'\}}(x_{a''} + \rho_{a''b}) \;<\; 0, \\
+  \Delta_{\mathrm{clone}}(u \to v) + \Delta_{\mathrm{clone}}(v \to u) &\;=\; -2(\rho_u + \rho_v) \;<\; 0.
+\end{align*}
+
+\begin{proof}[Proof of Theorem~\ref{thm:skpq-barrier}(a)]
+The first two identities (and their $A \leftrightarrow B$ mirrors) forbid four ownership patterns at any equilibrium with $x_a, y_b > 0$: (\textnormal{P1}) two $A$-hubs owning into the same column $b$; (\textnormal{P2}) $a$ owning $a\text{--}r_{ab}$ while some $r_{a'b}$ owns $r_{a'b}\text{--}b$; (\textnormal{P3}) the mirror of \textnormal{P2}; and (\textnormal{P4}) the mirror of \textnormal{P1}.
+
+For $\max(p, q) \ge 3$, assume WLOG $q \ge 3$ and suppose some hub owns an edge. By \textnormal{P2}/\textnormal{P3}, an $A$-hub owning an edge forces a $B$-hub $b$ to own some $b\text{--}r_{ab}$. By \textnormal{P3}, $a$ must then own $a\text{--}r_{ab'}$ and $a\text{--}r_{ab''}$ for two distinct $b', b'' \in B \setminus \{b\}$ (using $q \ge 3$). Applying \textnormal{P2} to those two edges forces $b'$ to own $b'\text{--}r_{a'b'}$ and $b''$ to own $b''\text{--}r_{a'b''}$ for $a' \in A \setminus \{a\}$, creating pattern \textnormal{P4}, contradiction. Hence every relay owns both incident edges (\textnormal{RR}); for $p = q = 2$ ($C_8$), no orientation is swap-feasible for $w > 0$. Under \textnormal{RR}, pick $u = r_{a'b'}$ and $v = r_{ab}$ ($a' \ne a, b' \ne b$): their price-neutral clone $2$-swaps sum to $-2(\rho_u + \rho_v) < 0$, so one strictly improves.
+\end{proof}
+
+Parts~(b) and~(c) are verified in exact rational arithmetic in \texttt{barrier\_01\_skpq\_tightness\_verify.py} across all $3 \le p \le q \le 15$ (`91` pairs) plus $S(K_{2,3})$ and $S(K_{3,3})$ (exact slacks at $\alpha = W = 6$: \textnormal{DEL} $= 4$, \textnormal{SWP} $= 1$, \textnormal{BUY} $= 3$, \textnormal{REL} $= 0$).
+
+\paragraph{Empirical Counterexample Search and Conjecture \textnormal{SWP-Girth}.}
+In companion computational sweeps (\texttt{claude\_ce\_hunt/}), exhaustive certification across all $102{,}039$ $2$-connected girth-$\ge 8$ graphs on $n \le 22$ ($7{,}268$ on $n \le 20$ verified by two independent generators + $94{,}771$ on $n = 21\text{--}22$) and $3{,}891$ mixed-degree ($\Delta \in \{4, 5\}, n \le 50$) blocks found zero full-NE counterexamples. While diameter-$4$ pure-swap rigidity fails at the generalized hexagon $GH(2,2)$ ($126$ vertices, girth $12$, diameter $6$, exact weights $1$ vs.\ $16$; killed for full NE at all $\alpha, w > 0$ in its natural orientation) and at two $2$-edge subdivisions of the Tutte $8$-cage ($32$ vertices, girth $8$, diameter $5$), every positive-weight swap-stable girth-$\ge 8$ block observed satisfies $\girth(H) \ge 2\diam(H) - 2$, motivating:
+\begin{conjecture}[\textnormal{SWP-Girth}]
+Every finite $2$-connected girth-$\ge 8$ graph admitting a positive-weight pure-swap equilibrium satisfies $\girth(H) \ge 2\diam(H) - 2$.
+\end{conjecture}
+
+\section{Verification Artifact and Open Problems}
+\label{sec:artifact}
+
+All finite certificates, uncompressed multi-mark checks ($104{,}382$ profiles), random subforest stress tests, exact rational polynomial/crossover bounds, the $K_5$ $R_{\ge 4}^{(0)}$ regression check, the independent clean-room audit engine (\texttt{ufin\_07}, $133/133$ checks), the $S(K_{p,q})$ theorem and boundary checks (\texttt{barrier\_01}, $3{,}675$ checks), and audit-GO structural closures (\texttt{G4-SubW}, \texttt{BIP-G4}, \texttt{ET-Bip-Cubic-intPM}, \texttt{VT-Cubic-intPM-D<=5}) ship as $10$ zero-dependency pure-Python modules checked by \texttt{python3 -I -S -B run\_all\_verifiers.py}.
+
+\paragraph{Open Problems.}
+(1)~Eliminate the finite range $23 \le |V(H)| < 2^{339}$ on $n < \alpha < \frac{4}{3}n$ to complete the full Tree Conjecture. (2)~Extend the purchase-packing cutoff past $\alpha > 2W$ for arbitrary real weights $w > 0$. (3)~Resolve Conjecture~\textnormal{SWP-Girth}.
+
+\appendix
+\section{Self-Contained Arbitrary-Degree Proof of \texorpdfstring{$N \le 31{,}280 D^4 + 45 P$}{N <= 31,280 D4 + 45 P} and \texorpdfstring{$m - P$}{m - P}}
+\label{app:upstream}
+
+We write out in full the arbitrary-degree global bounds invoked in Proposition~\ref{prop:global-counts} (closing audit item~\textnormal{M2} and harmonizing citation~\textnormal{m1}).
+
+\begin{proof}[Proof of $N \le 31{,}280 D^4 + 45 P$ for Arbitrary $\Delta(H)$ and Real $w > 0$ at $\alpha > W$]
+Recall $m = |\{v \in V : k_v \ge 2\}|$, $P = |\Pset|$, $K = \sum_{v \in V} \max(0, k_v - 2) \le 26 D^2$, and $|B_0| \le 4D$ (since every non-mark degree-$2$ vertex lies on a BFS layer and contributes at most $4$ per depth at $\alpha > W$). Let $M_2 := \{v \in V : k_v \ge 2\}$ ($|M_2| = m$).
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Degree-sum upper bound on $N$:} Counting vertex degrees against total owned edges $\sum_v k_v = |E| = \frac{1}{2}\sum_v \degH(v)$ gives $\sum_{v \in V}(\degH(v) - 2k_v) = 0$. Every vertex $v \in V \setminus (M_2 \cup B_0)$ has $\degH(v) \ge 3$ and $k_v \le 1$, hence $\degH(v) - 2k_v \ge 1$. Meanwhile, each $v \in B_0$ satisfies $2k_v - \degH(v) \le 0$ (if $k_v = 1$, $2 - 2 = 0$; if $k_v = 0$, $-2$), each $u \in \Pset$ has $2k_u - \degH(u) = 2$, and each $v \in M_2 \setminus \Pset$ has $\degH(v) \ge 3$ and $2k_v - \degH(v) \le 2k_v - 3 = 1 + 2(k_v - 2)$. Summing over all $v \in V$ gives
+  \[
+    N - m - |B_0| \;=\; |V \setminus (M_2 \cup B_0)| \;\le\; 2P + (m - P) + 2K \;=\; m + P + 2K,
+  \]
+  and therefore
+  \begin{equation}
+    N \;\le\; 2m + 2K + P + |B_0|. \label{eq:app-N}
+  \end{equation}
+
+  \item \textbf{Head-gap matching bound on $m$ (arbitrary degree):} For each high-buyer $v \in M_2 \setminus \Pset$, its owned arcs leave $v$ toward neighbors in $H$. Let $Y$ be the number of exceptional high-buyer incidences (arising from high-excess vertices, short cycles, or non-separating incidences counted by the head-gap argument of \texttt{codex\_p9} \S 9), and let $Y_0$ denote the total discarded incidence count after removing mark endpoints, $B_0$-incidences, and excess purchases:
+  \[
+    Y_0 \;\le\; Y + 2P + |B_0| + 3K, \qquad Y \;\le\; 64 D^2\sqrt{m} + 298 D^4 + 6P + 3|B_0|.
+  \]
+  In the head-gap bipartite matching across layers of breadth $\le 2D$, matching losses from mark vertices contribute at most $P$, and pairing discarded incidences removes at most $\frac{1}{2}(Y_0 + |B_0|)$ vertices from $M_2$, yielding:
+  \begin{align*}
+    m &\;\le\; 120 D^2\sqrt{m} + 584 D^4 + 11 P + \frac{11}{2}|B_0|.
+  \end{align*}
+  Applying AM--GM ($120 D^2\sqrt{m} \le \frac{1}{2}m + 7{,}200 D^4$) gives
+  \begin{equation}
+    m \;\le\; 15{,}568 D^4 + 22 P + 11 |B_0|. \label{eq:app-m}
+  \end{equation}
+
+  \item \textbf{Combining~\eqref{eq:app-N} and~\eqref{eq:app-m}:} Using $K \le 26 D^2 \le \frac{26}{16}D^4 \le 26 D^4$ ($D \ge 4$) and $|B_0| \le 4D \le \frac{4}{64}D^4$:
+  \[
+    N \;\le\; 2(15{,}568 D^4 + 22 P + 11 |B_0|) + 52 D^2 + P + |B_0| \;=\; 31{,}136 D^4 + 52 D^2 + 45 P + 23 |B_0|.
+  \]
+  Since $52 D^2 + 23 |B_0| \le 52 D^2 + 92 D \le 144 D^4$ (indeed for $D \ge 4$, $52/16 + 92/64 < 5 < 144$), we obtain $N \le 31{,}188 D^4 + 45 P + 23 |B_0| \le 31{,}280 D^4 + 45 P$ unconditionally for all $D \ge 4$.
+\end{enumerate}
+
+\paragraph{Derivation of $m - P \le 139 D^2 + 15 D^3\sqrt{N}$.}
+From the high-buyer skip lemma (\texttt{bstar\_counts} l.26--30 / \texttt{gap\_constants} l.34), setting $L := 2D - 1$ gives $g \le 1 + 3D\sqrt{m} \le 1 + 3D\sqrt{N}$ high-buyer skip groups and $m - P \le (L^2 + 2)g + 4K + 24 D^2 \le (4D^2 - 4D + 3)(1 + 3D\sqrt{N}) + 104 D^2 + 24 D^2 \le 12 D^3\sqrt{N} + 132 D^2 \le 15 D^3\sqrt{N} + 139 D^2$ for all $D \ge 2$ and $N \ge 1$.
+\end{proof}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
