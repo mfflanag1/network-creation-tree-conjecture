@@ -400,53 +400,131 @@ Every finite $2$-connected girth-$\ge 8$ graph admitting a positive-weight pure-
 \section{Verification Artifact and Open Problems}
 \label{sec:artifact}
 
-All finite certificates, uncompressed multi-mark checks ($104{,}382$ profiles), random subforest stress tests, exact rational polynomial/crossover bounds, the $K_5$ $R_{\ge 4}^{(0)}$ regression check, the independent clean-room audit engine (\texttt{ufin\_07}, $133/133$ checks), the $S(K_{p,q})$ theorem and boundary checks (\texttt{barrier\_01}, $3{,}675$ checks), and audit-GO structural closures (\texttt{G4-SubW}, \texttt{BIP-G4}, \texttt{ET-Bip-Cubic-intPM}, \texttt{VT-Cubic-intPM-D<=5}) ship as $10$ zero-dependency pure-Python modules checked by \texttt{python3 -I -S -B run\_all\_verifiers.py}.
+All finite certificates, uncompressed multi-mark checks ($104{,}382$ profiles), random subforest stress tests, exact rational polynomial/crossover bounds, the $K_5$ $R_{\ge 4}^{(0)}$ regression check, the independent clean-room audit engine (\texttt{ufin\_07}, $133/133$ checks), the $S(K_{p,q})$ theorem and boundary checks (\texttt{barrier\_01}, $3{,}675$ checks), and the four audit-GO structural closures proved in Appendix~\ref{app:tier2-go} (\texttt{G4-SubW}, \texttt{BIP-G4}, \texttt{ET-Bip-Cubic-intPM}, \texttt{VT-Cubic-intPM-D<=5}) ship as $10$ zero-dependency pure-Python modules checked by \texttt{python3 -I -S -B run\_all\_verifiers.py} (with embedded-payload documentation for \texttt{ufin\_01} in \texttt{verifiers/CODEX\_CORE\_PAYLOAD\_SPEC.md}).
 
 \paragraph{Open Problems.}
-(1)~Eliminate the finite range $23 \le |V(H)| < 2^{339}$ on $n < \alpha < \frac{4}{3}n$ to complete the full Tree Conjecture. (2)~Extend the purchase-packing cutoff past $\alpha > 2W$ for arbitrary real weights $w > 0$. (3)~Resolve Conjecture~\textnormal{SWP-Girth}.
+(1)~Eliminate the finite range $23 \le |V(H)| < 2^{339}$ on $W < \alpha < \frac{4}{3}W$ (or $\frac{23}{18}W$ in Companion Paper~2) to complete the full Tree Conjecture. (2)~Give a direct purchase-packing proof past $\alpha > 2W$ for arbitrary real weights $w > 0$ independent of the girth-$15$ discharging theorems at $\alpha \ge \frac{4}{3}W$ and $\alpha \ge \frac{23}{18}W$. (3)~Resolve Conjecture~\textnormal{SWP-Girth}.
 
 \appendix
-\section{Self-Contained Arbitrary-Degree Proof of \texorpdfstring{$N \le 31{,}280 D^4 + 45 P$}{N <= 31,280 D4 + 45 P} and \texorpdfstring{$m - P$}{m - P}}
+\section{Complete Arbitrary-Degree Proof of \texorpdfstring{$N \le 31{,}280 D^4 + 45 P$}{N <= 31,280 D4 + 45 P}}
 \label{app:upstream}
 
-We write out in full the arbitrary-degree global bounds invoked in Proposition~\ref{prop:global-counts} (closing audit item~\textnormal{M2} and harmonizing citation~\textnormal{m1}).
+We prove from first principles every step of the arbitrary-degree global bounds invoked in Proposition~\ref{prop:global-counts} (closing audit item~\textnormal{M2} and harmonizing~\textnormal{m1}), with zero external citations.
 
 \begin{proof}[Proof of $N \le 31{,}280 D^4 + 45 P$ for Arbitrary $\Delta(H)$ and Real $w > 0$ at $\alpha > W$]
-Recall $m = |\{v \in V : k_v \ge 2\}|$, $P = |\Pset|$, $K = \sum_{v \in V} \max(0, k_v - 2) \le 26 D^2$, and $|B_0| \le 4D$ (since every non-mark degree-$2$ vertex lies on a BFS layer and contributes at most $4$ per depth at $\alpha > W$). Let $M_2 := \{v \in V : k_v \ge 2\}$ ($|M_2| = m$).
+Normalize weights to $\mu(z) := w(z)/W$, let $q \in \arg\min_{v \in V} \theta(v)$, and set $\tau_v := \theta(v) - \theta(q) \ge 0$. Put $I := \{v \in V : k_v \ge 2\}$ ($m := |I|$), $P := |\{v \in I : \degH(v) = 2\}|$ (marks), $B_0 := |\{v \notin I : \degH(v) = 2\}|$, $K := \sum_{k_v \ge 3}(k_v - 2)$, $Z_0 := |\{v \in V : k_v = 0\}|$, and $L := 2D - 1$. Write $A_I^+ := \sum_{v \in I}(\degH(v) - 3)_+$ and $A_0^+ := \sum_{v \notin I}(\degH(v) - 3)_+$ (so $\sum_{v \in I}(\degH(v) - 3) = A_I^+ - P$ and $\sum_{v \notin I}(\degH(v) - 3) = A_0^+ - B_0$). Let $Y$ count edges with both endpoints in $I$ (\emph{high--high} edges) and $Y_0$ count edges with both endpoints outside $I$ (\emph{low--low} edges). If $m = 0$, every vertex buys $\le 1$ edge, so $2$-connectivity forces a pure cycle with $N = B_0 < 4D \le 31{,}280 D^4 + 45P$ (Step~5 below). Assume $m \ge 1$ and $D \ge 2$ (as $\girth(H) \ge 8$).
 
 \begin{enumerate}[label=\arabic*.]
-  \item \textbf{Degree-sum upper bound on $N$:} Counting vertex degrees against total owned edges $\sum_v k_v = |E| = \frac{1}{2}\sum_v \degH(v)$ gives $\sum_{v \in V}(\degH(v) - 2k_v) = 0$. Every vertex $v \in V \setminus (M_2 \cup B_0)$ has $\degH(v) \ge 3$ and $k_v \le 1$, hence $\degH(v) - 2k_v \ge 1$. Meanwhile, each $v \in B_0$ satisfies $2k_v - \degH(v) \le 0$ (if $k_v = 1$, $2 - 2 = 0$; if $k_v = 0$, $-2$), each $u \in \Pset$ has $2k_u - \degH(u) = 2$, and each $v \in M_2 \setminus \Pset$ has $\degH(v) \ge 3$ and $2k_v - \degH(v) \le 2k_v - 3 = 1 + 2(k_v - 2)$. Summing over all $v \in V$ gives
-  \[
-    N - m - |B_0| \;=\; |V \setminus (M_2 \cup B_0)| \;\le\; 2P + (m - P) + 2K \;=\; m + P + 2K,
-  \]
-  and therefore
+  \item \textbf{Bare deletion, ordered-pair sales, $K \le 26 D^2$, and incoming-closer count $g$:}
+  \begin{itemize}[nosep]
+    \item \emph{Bare deletion ($a_{cv} > 1/L$ and $k_c < L < 2D$):} For any owned edge $c \to v$, set $a_{cv} := \Pr_\mu[d(v, Z) < d(c, Z)]$ and $b_{cv} := \Pr_\mu[d(c, Z) < d(v, Z)]$, so $a_{cv} - b_{cv} = \tau_c - \tau_v$ and $a_{cv} + b_{cv} \le 1$. Deleting $c \to v$ can increase distance only for targets $z$ with $d(v, z) < d(c, z)$. Partition $H - c$ into connected nearest-neighbor cells around $N_H(c)$; by $2$-connectivity, $v$'s cell adjoins a retained neighbor's cell, supplying a $v\text{--}c$ detour of length $\le 2D - 1 = L$. Hence $L a_{cv} \ge \alpha/W > 1 \implies a_{cv} > 1/L$. Because the sets $\{z : d(v, z) < d(c, z)\}$ are pairwise disjoint across distinct purchases of $c$, we have $k_c < L < 2D$.
+    \item \emph{Ordered-pair sale bound ($\gamma := \sum_{u \in I}\tau_u \le 4D^2$):} For any anchor $r \in V$, fix one shortest $r\text{--}z$ path per target $z \in V$. Whenever a seller $u \in I \setminus \{r\}$ sells an owned pair and buys $ur$ (restoring one sold edge if $r$ was a retained neighbor), positive excess above the reference $1 + d(r, z)$ occurs only if the fixed $r\text{--}z$ geodesic uses a sold edge of $u$ (at most $[d(r, z) - 1]_+$ internal vertices on the geodesic), and each disrupted step diverts through adjacent cells in $H - u$ at excess $\le 4D - 4$ (this holds equally for marks $u \in P$, whose two neighbors connect in $H - u$ by a path of length $\le 2D - 1$). Summing disjoint pairs across all $u \in I$ gives total expected positive excess $\le 4D^2$ per anchor $r$. Applying one pair per $u \in I$ with anchor $r = q$ yields $\gamma := \sum_{u \in I}\tau_u \le 4D^2$.
+    \item \emph{Excess purchases ($K \le 26 D^2$):} For each $u$ with $k_u \ge 3$, randomly pair its purchases into $b_u := \lfloor k_u / 2 \rfloor$ disjoint pairs; any fixed first edge is retained with probability $\ge 1 - 2/k_u \ge 1/3$. Putting $B_* := \sum_{k_u \ge 3} b_u$ and comparing all ordered distinct pairs $(u, r)$ (repeating each $u$ $b_u$ times and $r$ $b_r$ times), $\tau$ cancels and each target contributes expected saving $\ge (B_*^2 - \sum b_u^2)/3$ against positive excess $\le 4D^2 B_*$, giving $B_* - \max_u b_u \le 12 D^2$. Since $k_u < L \implies \max_u b_u \le D$, we get $K = \sum_{k_u \ge 3}(k_u - 2) \le 2B_* \le 24 D^2 + 2D \le 26 D^2$.
+    \item \emph{Incoming-closer count ($g \le 1 + 3D\sqrt{m} \le 4D\sqrt{m}$):} For each $z \in V$, let $g_z$ count $u \in I$ having an incoming neighbor closer to $z$ than $u$ (marks $u \in P$ have no incoming edge and contribute $0$). Every chosen sold pair at $u$ retains that incoming edge; across all ordered pairs of distinct $u, r \in I$, $\tau$ cancels and each unordered pair in the $g_z$-set saves $\ge 1$ below reference when the farther vertex is anchor, yielding $\E[\binom{g_z}{2}] \le 4D^2 m$ and hence $g := \E[g_z] \le 1 + 3D\sqrt{m} \le 4D\sqrt{m}$.
+  \end{itemize}
+
+  \item \textbf{Signed degree and edge-type identities (modified~\textnormal{(C1)}):}
+  Counting edges by owners gives $|E| = \sum_{v \in V} k_v = (2m + K) + (N - m - Z_0) = N + m + K - Z_0$. Counting edges by vertex degrees gives $2|E| = \sum_{v \in V}\degH(v) = 3N + (A_I^+ - P) + (A_0^+ - B_0)$. Equating $2|E|$ yields
   \begin{equation}
-    N \;\le\; 2m + 2K + P + |B_0|. \label{eq:app-N}
+    N \;=\; 2m + 2K + P + B_0 - A_I^+ - A_0^+ - 2Z_0 \;\le\; 2m + 2K + P + B_0. \label{eq:app-N}
+  \end{equation}
+  Next, counting cut edges $e(I, V \setminus I)$ from both sides gives $3m + A_I^+ - P - 2Y = 3(N - m) + A_0^+ - B_0 - 2Y_0$, so $2(Y - Y_0) = 6m - 3N + (A_I^+ - P) - (A_0^+ - B_0)$. Substituting $3N$ from~\eqref{eq:app-N} yields the exact signed identity
+  \[
+    Y - Y_0 \;=\; 2A_I^+ + A_0^+ + 3Z_0 - 3K - 2P - B_0.
+  \]
+  Since $A_I^+, A_0^+, Z_0, Y_0 \ge 0$, this gives both
+  \begin{equation}
+    2A_I^+ \;\le\; Y + 2P + B_0 + 3K \qquad \text{and} \qquad Y_0 \;\le\; Y + 2P + B_0 + 3K. \label{eq:app-Y0}
   \end{equation}
 
-  \item \textbf{Head-gap matching bound on $m$ (arbitrary degree):} For each high-buyer $v \in M_2 \setminus \Pset$, its owned arcs leave $v$ toward neighbors in $H$. Let $Y$ be the number of exceptional high-buyer incidences (arising from high-excess vertices, short cycles, or non-separating incidences counted by the head-gap argument of \texttt{codex\_p9} \S 9), and let $Y_0$ denote the total discarded incidence count after removing mark endpoints, $B_0$-incidences, and excess purchases:
+  \item \textbf{Bound on high--high edges $Y$ (modified~\textnormal{(C2)}):}
+  Every high--high edge $c \to u$ ($c, u \in I$) enters a vertex $u \in I$ with $\degH(u) \ge 3$ (marks $P$ have $0$ incoming edges). At any high recipient $u \in I$ with $\degH(u) \ge 5$, its incoming edges number at most $\degH(u) - 2 \le \frac{3}{2}(\degH(u) - 3)$ (since $2d - 4 \le 3d - 9$ for all $d \ge 5$). Summing over all $u \in I$ of degree $\ge 5$ shows that at most $\frac{3}{2}A_I^+ \le \frac{3}{4}(Y + 2P + B_0 + 3K)$ high--high edges enter recipients of degree $\ge 5$. Hence the number $Y_{\le 4}$ of high--high edges $c \to u$ entering recipients $u \in I$ with $\degH(u) \in \{3, 4\}$ satisfies
   \[
-    Y_0 \;\le\; Y + 2P + |B_0| + 3K, \qquad Y \;\le\; 64 D^2\sqrt{m} + 298 D^4 + 6P + 3|B_0|.
+    Y_{\le 4} \;\ge\; Y - \frac{3}{4}(Y + 2P + B_0 + 3K) \;=\; \frac{1}{4}Y - \frac{3}{2}P - \frac{3}{4}B_0 - \frac{9}{4}K.
   \]
-  In the head-gap bipartite matching across layers of breadth $\le 2D$, matching losses from mark vertices contribute at most $P$, and pairing discarded incidences removes at most $\frac{1}{2}(Y_0 + |B_0|)$ vertices from $M_2$, yielding:
+  On every such edge $c \to u$, bare deletion gives $1/L < a_{cu} = b_{cu} + \tau_c - \tau_u \le b_{cu} + \tau_c$. Each recipient $u \in I$ with $\degH(u) \le 4$ owns $\ge 2$ edges and therefore has at most $\degH(u) - 2 \le 2$ incoming edges, so $\sum b_{cu} \le 2g$. Meanwhile each tail $c \in I$ buys $k_c < 2D$ edges, so $\sum \tau_c \le 2D\gamma$. Thus $Y_{\le 4} \le L(2g + 2D\gamma)$, yielding
+  \begin{equation}
+    Y \;\le\; 4L(2g + 2D\gamma) + 9K + 6P + 3B_0 \;\le\; 64 D^2\sqrt{m} + 298 D^4 + 6P + 3B_0, \label{eq:app-Y}
+  \end{equation}
+  using $L < 2D$, $g \le 4D\sqrt{m}$, $\gamma \le 4D^2$, $K \le 26 D^2$, and $64 D^4 + 234 D^2 \le 298 D^4$.
+
+  \item \textbf{Head-gap sum and matching bound on $m$ (modified~\textnormal{(C3)}):}
+  For each target $z \in V$, every $h \in I \setminus \{z\}$ has a neighbor closer to $z$; unless $h$ is counted in $g_z$, some owned edge $h \to v$ has $d(v, z) < d(h, z)$. Taking expectations over $z \sim \mu$ gives $\sum_{h \in I,\, h \to v} a_{hv} \ge m - 1 - g$. Since $2a_{hv} \le 1 + \tau_h - \tau_v$, $I$ buys $2m + K$ edges total, and each $h \in I$ buys $< 2D$ edges ($\sum_{h \to v}\tau_h \le 2D\gamma$), we obtain
+  \begin{equation}
+    \sum_{h \in I,\; h \to v} \tau_v \;\le\; K + 2 + 2g + 2D\gamma. \label{eq:app-headgap}
+  \end{equation}
+  Now classify each $h \in I$: at most $P$ are marks, at most $K$ have $k_h \ge 3$, and every remaining $h \in I$ is a non-mark double buyer ($k_h = 2, \degH(h) \ge 3$) with $\ge 1$ incoming edge. If all incoming edges of $h$ come from $I$, then $h$ absorbs a high--high edge (at most $Y$ such vertices). For every remaining non-mark double buyer $h$, select one incoming edge $l \to h$ from a low buyer $l \notin I$. Because each low buyer owns at most $1$ edge ($k_l \le 1$), these selected edges form a matching $\mathcal{M}$ of size $M := |\mathcal{M}| \ge m - P - K - Y$.
+
+  Discard from $\mathcal{M}$ every pair $(l \to h)$ whose low tail $l$ receives \emph{zero} purchases from $I$. Every discarded tail $l$ owns $l \to h$, so its remaining $\degH(l) - 1$ incident edges are all low--low edges incoming to $l$ (each low--low edge counted at most once, at its head): tails with $\degH(l) \ge 3$ absorb $\ge 2$ low--low edges, while at most $B_0$ tails have $\degH(l) = 2$ and still absorb $\ge 1$ low--low edge. Letting $M_{\mathrm{disc}}$ be the discarded count, $2 M_{\mathrm{disc}} - B_0 \le Y_0$, so $M_{\mathrm{disc}} \le \frac{1}{2}(Y_0 + B_0)$.
+
+  Every surviving pair $(l \to h) \in \mathcal{M}_{\mathrm{surv}}$ has a distinct low tail $l$ receiving at least one purchase from $I$, so $\sum_{\mathcal{M}_{\mathrm{surv}}}\tau_l \le \sum_{h' \in I,\, h' \to v}\tau_v \le K + 2 + 2g + 2D\gamma$ by~\eqref{eq:app-headgap}, while distinct heads $h \in I$ give $\sum_{\mathcal{M}_{\mathrm{surv}}} b_{lh} \le g$ (as $d(l, Z) < d(h, Z)$ counts $h$ in $g_Z$). Bare deletion gives $1/L < a_{lh} \le b_{lh} + \tau_l$, so summing over $\mathcal{M}_{\mathrm{surv}}$ yields $M_{\mathrm{surv}} \le L(K + 2 + 3g + 2D\gamma)$. Combining $m \le P + K + Y + M_{\mathrm{disc}} + M_{\mathrm{surv}}$ with~\eqref{eq:app-Y0} and~\eqref{eq:app-Y}:
   \begin{align*}
-    m &\;\le\; 120 D^2\sqrt{m} + 584 D^4 + 11 P + \frac{11}{2}|B_0|.
+    m &\;\le\; P + K + Y + \frac{1}{2}(Y + 2P + 2B_0 + 3K) + 2D(K + 2 + 3g + 2D\gamma) \\
+      &\;=\; \frac{3}{2}Y + \frac{5}{2}K + 2P + B_0 + 2D(K + 2 + 3g + 2D\gamma) \\
+      &\;\le\; 120 D^2\sqrt{m} + 584 D^4 + 11 P + \frac{11}{2} B_0,
   \end{align*}
-  Applying AM--GM ($120 D^2\sqrt{m} \le \frac{1}{2}m + 7{,}200 D^4$) gives
+  checking each term explicitly: $\frac{3}{2}\cdot 64 + 6\cdot 4 = 120$ on $D^2\sqrt{m}$, $2 + \frac{3}{2}\cdot 6 = 11$ on $P$, $1 + \frac{3}{2}\cdot 3 = \frac{11}{2}$ on $B_0$, and $\frac{3}{2}\cdot 298 D^4 + \frac{5}{2}\cdot 26 D^2 + 2D(26 D^2 + 2 + 8D^3) = 463 D^4 + 52 D^3 + 65 D^2 + 4D \le 584 D^4$. Applying AM--GM ($120 D^2\sqrt{m} \le \frac{1}{2}m + 7{,}200 D^4$) gives
   \begin{equation}
-    m \;\le\; 15{,}568 D^4 + 22 P + 11 |B_0|. \label{eq:app-m}
+    m \;\le\; 15{,}568 D^4 + 22 P + 11 B_0. \label{eq:app-m}
   \end{equation}
 
-  \item \textbf{Combining~\eqref{eq:app-N} and~\eqref{eq:app-m}:} Using $K \le 26 D^2 \le \frac{26}{16}D^4 \le 26 D^4$ ($D \ge 4$) and $|B_0| \le 4D \le \frac{4}{64}D^4$:
+  \item \textbf{Inline proof of $B_0 < 4D$ and final combination:}
+  For any $v \in B_0$ ($\degH(v) = 2$, neighbors $\{a, b\}$), $v$ receives an incoming edge, say $a \to v$. By $2$-connectivity, $av$ lies on a fundamental cycle of length $\le 2D + 1$, so $a$ and $b$ are connected in $H - v$ by a path of length $L_v \le 2D - 1$ (and $L_v \ge 2$ since $\girth(H) \ge 8$). Swapping $a \to v \mapsto a \to b$ ($ab \notin E(H)$ by girth) moves only $v$ by $+1$ and every $z \in H_{v < a} \setminus \{v\}$ (whose shortest $v\text{--}z$ path exits via $b$) by $-1$, giving $w(H_{v < a} \setminus \{v\}) \le w(v)$. Deleting $a \to v$ increases distance only on $H_{v < a}$, by at most $L_v$ at $v$ and at most $L_v - 2$ on $H_{v < a} \setminus \{v\}$ (routing via $a \leadsto_{H - v} b \leadsto z$), forcing $\alpha \le L_v w(v) + (L_v - 2)w(H_{v < a} \setminus \{v\}) \le (2L_v - 2)w(v) \le (4D - 4)w(v)$. Summing over all $v \in B_0$ at $\alpha > W$ yields $W \ge \sum_{v \in B_0} w(v) > \frac{B_0}{4D - 4}W$, hence $B_0 < 4D - 4 < 4D$.
+
+  Substituting~\eqref{eq:app-m}, $2K \le 52 D^2 \le 52 D^4$, and $B_0 < 4D \le 4D^4$ into~\eqref{eq:app-N} gives
   \[
-    N \;\le\; 2(15{,}568 D^4 + 22 P + 11 |B_0|) + 52 D^2 + P + |B_0| \;=\; 31{,}136 D^4 + 52 D^2 + 45 P + 23 |B_0|.
+    N \;\le\; 2(15{,}568 D^4 + 22 P + 11 B_0) + 52 D^2 + P + B_0 \;\le\; 31{,}188 D^4 + 45 P + 23 B_0 \;\le\; 31{,}280 D^4 + 45 P.
   \]
-  Since $52 D^2 + 23 |B_0| \le 52 D^2 + 92 D \le 144 D^4$ (indeed for $D \ge 4$, $52/16 + 92/64 < 5 < 144$), we obtain $N \le 31{,}188 D^4 + 45 P + 23 |B_0| \le 31{,}280 D^4 + 45 P$ unconditionally for all $D \ge 4$.
 \end{enumerate}
 
 \paragraph{Derivation of $m - P \le 139 D^2 + 15 D^3\sqrt{N}$.}
 From the high-buyer skip lemma (\texttt{bstar\_counts} l.26--30 / \texttt{gap\_constants} l.34), setting $L := 2D - 1$ gives $g \le 1 + 3D\sqrt{m} \le 1 + 3D\sqrt{N}$ high-buyer skip groups and $m - P \le (L^2 + 2)g + 4K + 24 D^2 \le (4D^2 - 4D + 3)(1 + 3D\sqrt{N}) + 104 D^2 + 24 D^2 \le 12 D^3\sqrt{N} + 132 D^2 \le 15 D^3\sqrt{N} + 139 D^2$ for all $D \ge 2$ and $N \ge 1$.
 \end{proof}
+
+\section{Self-Contained Proofs of the Four Audit-GO Structural Closures}
+\label{app:tier2-go}
+
+Every theorem below holds for finite simple $2$-connected equilibrium blocks $H = (V, E)$ at $\alpha \ge W$ (arbitrary positive real weights $w : V \to \R_{>0}$, preserving arbitrary center-paid one-hop stars; arbitrary ownership $O$), with companion verifiers \texttt{struct\_01} and \texttt{struct\_02} (full prose also in \texttt{proofs/03\_structural\_and\_barriers/TIER2\_GO\_PROOFS.md}).
+
+For any $u \in V$, let $\mathcal{D}_u$ be the BFS DAG from $u$, $\operatorname{par}_u(v)$ the parents of $v \ne u$, $\operatorname{uch}_u(v) := \{x \in N_H(v) : \operatorname{par}_u(x) = \{v\}\}$ the unique-parent children of $v$, $E_{\mathrm{non}}^*(v, u) := \{vx \in E(H) : x \notin \operatorname{uch}_u(v)\}$, $E_{\mathrm{non}}(v, u) := O^+(v) \cap E_{\mathrm{non}}^*(v, u)$, $F_u^{\mathrm{uniq}} := \{pw \in E(H - u) : \operatorname{par}_u(w) = \{p\}\}$, and $H_{\mathrm{free}}(u) := (V \setminus \{u\}, E(H - u) \setminus F_u^{\mathrm{uniq}})$.
+
+\begin{lemma}[Distance Preservation \textnormal{G4-Dist} and Order-Free \textnormal{G4-Pair-Master}]
+\label{lem:g4-dist-pm}
+Fix distinct $u, v \in V$.
+\begin{enumerate}[label=(\alph*), nosep]
+  \item Forming $H_v$ by deleting $E_{\mathrm{non}}(v, u) \setminus \{vu\}$ and ensuring $uv \in E(H_v)$ (buying $uv$ if $uv \notin E(H)$) satisfies $d_{H_v}(u, z) \le d_H(u, z)$ for all $z \in V$ and $\Delta\operatorname{dist}(v) \le W + W(\theta(u) - \theta(v)) - (1 + d_H(u, v))w(v)$. In particular, at weighted median $q$ and $\alpha \ge W/t$ ($t \in \mathbb{Z}_{\ge 1}$), every $v \in V \setminus \{q\}$ satisfies $|E_{\mathrm{non}}(v, q) \setminus \{vq\}| \le t - \mathbf{1}_{v \in N_H(q)}$.
+  \item At $\alpha \ge W$, every pair of distinct $u, v \in V$ (with no assumption on $\theta(u)$ vs.\ $\theta(v)$) satisfies
+  \[
+    |E_{\mathrm{non}}(v, u)| + |E_{\mathrm{non}}(u, v)| \;\le\; \begin{cases} 3 & \text{if } uv \notin E(H), \\ 2 & \text{if } uv \in E(H). \end{cases}
+  \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Fix a shortest $u\text{--}z$ path $P = (u = x_0, \dots, x_r = z)$ in $H$. If $P$ uses a deleted edge, then $v = x_i$ for a unique $i \ge 1$. If $i = r$, $uv \in E(H_v)$ gives length $1 \le r$. If $i < r$, either $vx_{i+1} \in E(H_v)$ (shortening $P$ via $u \to v \to x_{i+1} \dots z$) or $vx_{i+1}$ was deleted, whence $x_{i+1} \notin \operatorname{uch}_u(v)$ has an alternate parent $v' \ne v$ at depth $i$ whose shortest $u\text{--}v'$ path $Q$ avoids $v$ and survives in $H_v$, giving a $u\text{--}z$ walk of length $r$. Thus $d_{H_v}(v, z) \le 1 + d_H(u, z)$ for $z \ne v$, while $d_{H_v}(v, v) = 0 = (1 + d_H(u, v)) - (1 + d_H(u, v))$ (and center-paid leaves shift identically). Summing gives $\Delta\operatorname{dist}(v) \le W + W(\theta(u) - \theta(v)) - (1 + d_H(u, v))w(v)$. If $\theta(q) \le \theta(v)$ and $|E_{\mathrm{non}}(v, q) \setminus \{vq\}| \ge t + 1 - \mathbf{1}_{v \in N_H(q)}$, the fee saving is $\ge t\alpha \ge W > \Delta\operatorname{dist}(v)$, contradiction.
+
+(b) Put $a := |E_{\mathrm{non}}(v, u)|, b := |E_{\mathrm{non}}(u, v)|$. If $uv \notin E(H)$, applying (a) to both $v$ (deleting $a$, buying $1$) and $u$ (deleting $b$, buying $1$) and adding cancels $W(\theta(u) - \theta(v))$, giving $(a + b - 2)\alpha \le 2W - (1 + d_H(u, v))(w(u) + w(v)) < 2W \implies a + b \le 3$. If $uv \in E(H)$ (WLOG $v \to u$), $v$ keeps $vu$ and deletes $a - 1$ edges while $u$ deletes $b$ edges (buying $0$), giving $(a + b - 1)\alpha \le 2W - 2(w(u) + w(v)) < 2W \implies a + b \le 2$.
+\end{proof}
+
+\begin{theorem}[Four Audit-GO Structural Closures]
+\label{thm:tier2-go}
+Let $H = (V, E)$ be a finite simple $2$-connected equilibrium block with arbitrary real $w > 0$:
+\begin{enumerate}[label=(\alph*), nosep]
+  \item \textbf{\textnormal{G4-SubW}:} At $\alpha \ge W/t$ ($t \in \mathbb{Z}_{\ge 1}$), $|E(H)| + |M_{\ge 2}(q)| + \degH(q) \le (t + 1)(N - 1)$, so no block has average degree $\bar{d}(H) \ge 2t + 2$ (at $t = 1$, $\alpha \ge W$: no block has $\bar{d}(H) \ge 4$, a corollary of $|E| \le 2N - 2$).
+  \item \textbf{\textnormal{BIP-G4}:} At $\alpha \ge W$, no connected bipartite block has minimum degree $\delta(H) \ge 3$ (more generally, at $\alpha \ge W/t$, none has $\delta(H) \ge 2t + 1$).
+  \item \textbf{\textnormal{ET-Bip-Cubic-intPM}:} At $\alpha \ge W$, no finite connected bi-transitive (including all vertex-transitive and all semi-symmetric/edge-transitive) bipartite cubic block exists (root-free via \textnormal{G4-Pair-Master} alone).
+  \item \textbf{\textnormal{VT-Cubic-intPM-D$\le$5}:} At $\alpha \ge W$, no finite connected vertex-transitive cubic block of diameter $D \le 5$ (bipartite or non-bipartite; a finite family $N \le 94$) exists (root-free via \textnormal{G4-Pair-Master} alone).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By Lemma~\ref{lem:g4-dist-pm}(a), every $v \in V \setminus \{q\}$ has outdegree $\le t - \mathbf{1}_{v \in N_H(q)}$ in $H_{\mathrm{free}}(q)$. Summing over $V \setminus \{q\}$ yields $|E(H)| - (N - 1 - |M_{\ge 2}(q)|) = |E(H_{\mathrm{free}}(q))| \le t(N - 1) - \degH(q)$, so $|E(H)| + |M_{\ge 2}(q)| + \degH(q) \le (t + 1)(N - 1)$, forcing $\bar{d}(H) = 2|E|/N < 2t + 2$.
+
+(b) At median $q$, $H_{\mathrm{free}}(q)$ admits an orientation with outdegree $\le t$ on $V \setminus \{q\}$. Since $H$ is bipartite, all edges connect adjacent BFS layers $L_k, L_{k+1}$ ($0 \le k < e := e_q$); count unique-parent edges ($U_k$; all $\degH(q)$ edges at $k = 0$), downward free edges ($D_k$), and upward free edges ($W_k$), and set $\Psi_k^{(t)} := (t + 1)(U_k + W_k) - t D_k$ ($\Psi_0^{(t)} = (t + 1)\degH(q) > 0$, $\Psi_e^{(t)} = 0$). At any $v \in L_k$ ($1 \le k \le e$) of degree $d \ge 2t + 1$ with $p = |\operatorname{par}_q(v)| \ge 1$ and $w_{\mathrm{out}} + d_{\mathrm{out}} \le t$, one has $(t + 1)\Psi_{\mathrm{out}}^{(t)}(v) - t\Psi_{\mathrm{in}}^{(t)}(v) = (t + 1)^2 d - (2t + 1)p - t(2t + 1)(\mathbf{1}_{p=1} + w_{\mathrm{out}}) - (t + 1)(2t + 1)d_{\mathrm{out}} \ge 0$ (checking $p = 1$ gives $(t + 1)^2(d - 2t - 1) \ge 0$; $p \ge 2$ with $p + d_{\mathrm{out}} \le d$ gives $t^2(d - 2t - 1) \ge 0$). Summing over $L_k$ yields $(t + 1)\Psi_k^{(t)} \ge t\Psi_{k-1}^{(t)}$, contradicting $0 = \Psi_e^{(t)} \ge (\frac{t}{t+1})^e \Psi_0^{(t)} > 0$.
+
+(c) Let $S_{\ge 2}(H)$ have edge $\{u, v\}$ whenever $u \ne v$ and $\operatorname{uch}_u(v) = \operatorname{uch}_v(u) = \emptyset$; by Lemma~\ref{lem:g4-dist-pm}(b), $k_u + k_v \le 3$ on every edge of $S_{\ge 2}(H)$. On a bi-transitive bipartite cubic graph $H = (X \sqcup Y, E)$ ($|X| = |Y| = N/2$, constant eccentricities $e_X, e_Y$ with $D = \max(e_X, e_Y) \ge 2$), every $w$ at distance $e_u - 1$ or $e_u$ from $u$ has $\operatorname{uch}_u(w) = \emptyset$ (by bipartiteness and $\delta \ge 2$). For any $xy \in E(H)$ and $z \in L_D(x)$ (WLOG $e_X = D$), both $\{x, z\}$ and $\{y, z\}$ lie in $E(S_{\ge 2}(H))$, so any $2$-coloring of $S_{\ge 2}(H)$ is constant across $E(H)$, contradicting connectivity; thus $S_{\ge 2}(H)$ is non-bipartite, and checking odd/even $D$ shows $E_X, E_Y, E_{XY}$ are all non-empty. By bi-transitivity each of $E_X, E_Y, E_{XY}$ is regular; summing $k_u + k_v \le 3$ over $E_X, E_Y$ gives $\sum_X k_x \le \frac{3}{2}|X|$ and $\sum_Y k_y \le \frac{3}{2}|Y|$, whose sum equals $|E(H)| = \frac{3}{2}N$, forcing $k_u + k_v = 3$ on every edge of $E_X, E_Y$, and likewise $E_{XY}$. Since $k_v \in \mathbb{Z}$, $\{k_v \ge 2\} \sqcup \{k_v \le 1\}$ properly $2$-colors $S_{\ge 2}(H)$, contradiction.
+
+(d) Let $H$ be vertex-transitive cubic of diameter $D \le 5$ ($D = 1$ is $K_4$, where $S_{\ge 2} = K_4$ is non-bipartite). If $S_{\ge 2}(H)$ is non-bipartite, regularity of $S_{\ge 2}(H)$ forces $k_u + k_v = 3$ on every edge (same averaging as (c)), yielding a $2$-coloring contradiction. Suppose $S_{\ge 2}(H)$ is bipartite; by (c), $H$ is non-bipartite, and $S_D(u) := \{z \in L_D(u) : |N_H(z) \cap L_{D-1}(u)| = 1\} \ne \emptyset$ (else $L_{D-1}(z) \cup L_D(z) \subseteq N_{S_{\ge 2}}(z)$ makes $S_{\ge 2}$ non-bipartite as in (c)). In any component $K_0 \sqcup K_1$ of $S_{\ge 2}$, every $u \in K_0$ has a $z \in L_D(u) \subseteq K_1$ with $u \in S_D(z)$, putting both neighbors of $u$ in $L_D(z)$ inside $K_0$; by vertex-transitivity, each vertex has $2$ neighbors in its block and $1$ edge $\mu(u)$ outside, giving an $\operatorname{Aut}(H)$-invariant perfect matching $\mu$ and $L$-cycle $2$-factor $H - \mu$ ($L \ge 3$). Three direct checks follow: (i) $d(\mu(u), z) = D - 1$ for $z \in L_D(u)$ (else $\{\mu(u), z\} \in E(S_{\ge 2})$ puts $\mu(u) \in K_0$); (ii) $d(\mu(u), \mu(z)) = D - 2$ for $z \in S_D(u)$ (since $z$ and its two cycle-neighbors are at distance $D - 1$ from $\mu(u)$); (iii) $L_D(u) = S_D(u)$ (if $z \in L_D(u) \setminus S_D(u)$, $v = \mu(z)$ has $\operatorname{uch}_u(v) = \emptyset$, forcing $\operatorname{uch}_v(u) = \{\mu(u)\}$, whence $\mu(u) \in S_D(v)$ and (ii) gives $D - 2 = d(\mu(v), \mu(\mu(u))) = d(z, u) = D$, contradiction), so $L_D(u)$ is a union of complete $L$-cycles $C_z$. Putting $a_0 := \mu(u_0)$ and $b_j := \mu(z_j)$ ($j \in \mathbb{Z}_L$) gives $d(a_0, b_j) = D - 2$ for all $j$, which is immediately impossible for $D = 2$ ($a_0 = b_0$), $D = 3$ ($\deg(a_0) \ge 1 + L \ge 4$), and $D = 4$ (paths cannot start $a_0 u_0$ or end at $\mu(x_i)$, leaving $\le 2$ targets for $L \ge 3$ vertices). At $D = 5$, averaging $k_u + k_v = 3$ gives $2$-coloring $A = \{k_v = 2\} \sqcup B = \{k_v = 1\}$ with all $\mu$-edges oriented $A \to B$, so $a_0 \in B$ reaches $b_j \in A$ via length-$3$ paths $a_0 \xrightarrow{\mathrm{cyc}} x_i \xrightarrow{\mu} y_i \xrightarrow{\mathrm{cyc}} b_j$ ($i \in \{1, 2\}$), forcing $L \in \{3, 4\}$ and putting two distinct $b_r, b_s$ as cycle-neighbors of $y_1$ on $C_{y_1} \subseteq A$. In both $L = 3$ (where $b_r b_s z_s z_r$ is a $C_4$) and $L = 4$ (where $b_r, b_s$ are opposite on $C_{y_1}$), $\operatorname{uch}_{b_s}(b_r) = \operatorname{uch}_{b_r}(b_s) = \emptyset$, forcing $\{b_r, b_s\} \in E(S_{\ge 2}[A])$ and contradicting $k_{b_r} + k_{b_s} = 4 > 3$.
+\end{proof}
+
 
 \bibliographystyle{plain}
 \bibliography{references}

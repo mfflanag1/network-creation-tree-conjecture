@@ -1,7 +1,7 @@
 # Uniform Finiteness and Multi-Edge Sharpness Barriers for the Tree Conjecture in Network Creation Games
 
-> **AUDIT STATUS: INDEPENDENTLY AUDITED & REMEDIATED (10/10 BUNDLED VERIFIERS ZERO-ASTERISK GO)**  
-> An independent hostile clean-room audit (`verifiers/ufin_07_independent_audit_verify.py`, `133/133` PASS) re-derived and replayed every certificate, cap, constant, and upstream verifier of `Theorem UFin-Unrestricted`. Both write-up remediations (`M1`: exact `(M0)` $R_{\ge 4}^{(0)}$ coefficient $\deg_H$ + `K_5` regression check; `M2`: full arbitrary-degree derivation of $N \le 31{,}280 D^4 + 45 P$ in Appendix A) and all scope/citation clarifications (`m1`–`m4`) are integrated directly in this repository, and all non-GO results have been excluded. See [`RELEASE_GATE_CHECKLIST.md`](RELEASE_GATE_CHECKLIST.md) for the full audit record.
+> **AUDIT STATUS: INDEPENDENTLY AUDITED & REMEDIATED (v1.1 — 10/10 BUNDLED VERIFIERS ZERO-ASTERISK GO)**  
+> An independent hostile clean-room audit (`verifiers/ufin_07_independent_audit_verify.py`, `133/133` PASS) re-derived and replayed every certificate, cap, constant, and upstream verifier of `Theorem UFin-Unrestricted`. All write-up and packaging remediations (`M1`: exact `(M0)` $R_{\ge 4}^{(0)}$ coefficient $\deg_H$ + `K_5` regression check; `M2`: complete first-principles derivation of $Y$, matching, $m$, $B_0 < 4D$, and $N \le 31{,}280 D^4 + 45 P$ in Appendix A; `m1`–`m5` scope/citation fixes; `m7`: payload specification for `ufin_01` in `verifiers/CODEX_CORE_PAYLOAD_SPEC.md`; full inline proofs of all four GO structural closures in Appendix B & `proofs/03_structural_and_barriers/TIER2_GO_PROOFS.md`) are integrated directly in this repository, and all non-GO / conditional results and stale drafting blueprints have been removed. See [`RELEASE_GATE_CHECKLIST.md`](RELEASE_GATE_CHECKLIST.md) for the full audit record.
 
 ---
 
@@ -29,11 +29,11 @@ For **every** finite simple $2$-connected equilibrium block $H$ of **arbitrary m
 - **Exhaustive & Empirical Benchmarks (from `claude_ce_hunt/`):** Zero full-NE counterexamples across **all $102{,}039$ $2$-connected girth-$\ge 8$ graphs on $n \le 22$** ($7{,}268$ for $n \le 20$ + $94{,}771$ for $n = 21\text{--}22$, exact) and $3{,}891$ mixed-degree ($\Delta \in \{4, 5\}$, $n = 21\text{--}50$) blocks; exact refutation of `SWP-Diam4` via `GH(2,2)` (126v, girth 12, diam 6 — killed for full NE at all $\alpha, w > 0$ in its natural orientation) and two `Tutte+2` graphs (32v, girth 8, diam 5), prompting Conjecture `SWP-Girth` ($g \ge 2D - 2$).
 
 ### 3. Main Theorem C — Audit-GO Structural Closures at $\alpha \ge W$ (All $w > 0$)
-Only theorems receiving an **unconditional GO** in the hostile audit are bundled here:
-- **`G4-SubW`** (all blocks with average degree $\bar{d}(H) \ge 4$) and **`BIP-G4`** (all bipartite blocks with $\delta(H) \ge 3$) — `verifiers/struct_01_g4_subw_bip_verify.py`.
-- **`ET-Bip-Cubic-intPM`** (all bi-transitive bipartite cubic blocks) and **`VT-Cubic-intPM-D<=5`** (all vertex-transitive cubic blocks of $D \le 5$) — `verifiers/struct_02_cubic_bi_vt_verify.py`.
+Only theorems receiving an **unconditional GO** in the hostile audit are bundled here, with **complete self-contained proofs** in `paper/main.tex` Appendix B and [`proofs/03_structural_and_barriers/TIER2_GO_PROOFS.md`](proofs/03_structural_and_barriers/TIER2_GO_PROOFS.md) (including `G4-Dist` and `G4-Pair-Master`):
+- **`G4-SubW`** (all blocks with average degree $\bar{d}(H) \ge 4$; at $t = 1$, a corollary of $|E| \le 2N - 2$) and **`BIP-G4`** (all bipartite blocks with $\delta(H) \ge 3$) — `verifiers/struct_01_g4_subw_bip_verify.py`.
+- **`ET-Bip-Cubic-intPM`** (all bi-transitive bipartite cubic blocks) and **`VT-Cubic-intPM-D<=5`** (all vertex-transitive cubic blocks of $D \le 5$, a finite family $N \le 94$) — `verifiers/struct_02_cubic_bi_vt_verify.py`.
 
-*(Companion threshold improvements `Theorem P9-5` ($\alpha \ge \frac{4}{3}W$) and `Theorem P9-23` ($\alpha \ge \frac{23}{18}n$) are planned for a separate Companion Paper 2 once their framework dependencies are bundled cleanly; see [`proofs/02_threshold_23over18/OVERVIEW.md`](proofs/02_threshold_23over18/OVERVIEW.md).)*
+*(Companion threshold improvements are published in **Companion Paper 2**: [`network-creation-tree-conjecture-23over18`](https://github.com/mfflanag1/network-creation-tree-conjecture-23over18), which establishes $\alpha \ge \frac{23}{18} W \implies$ Tree with zero $\alpha \le 2W$ upper bound for arbitrary real $w > 0$. Note on audit scope: the $\alpha \ge \frac{4}{3}W$ specialization `Theorem P9-5` — which already closes $\alpha > 2W$ for arbitrary real weights $w > 0$ — was independently audited with zero mathematical defects, whereas the $\frac{23}{18} W$ `D6D1` sharpening in Companion Paper 2 has not yet undergone that separate Opus 5.5 audit; see [`proofs/02_threshold_23over18/OVERVIEW.md`](proofs/02_threshold_23over18/OVERVIEW.md).)*
 
 ---
 
@@ -65,20 +65,22 @@ python3 -I -S -B run_all_verifiers.py --all
 ```text
 .
 ├── README.md                                     # Project overview, audit status & quickstart
-├── PAPER_BLUEPRINT.md                            # 2-paper publication roadmap
-├── RELEASE_GATE_CHECKLIST.md                     # Pre-public-push checklist
+├── RELEASE_GATE_CHECKLIST.md                     # Release & v1.1 audit-remediation ledger
 ├── MANIFEST.sha256                               # SHA-256 manifest for all 10 bundled verifiers
 ├── run_all_verifiers.py                          # Clean-room runner + AST purity & SHA-256 auditor
 ├── CITATION.cff / LICENSE / .gitignore
 ├── paper/
-│   ├── main.tex                                  # Complete self-contained LaTeX manuscript (incl. M1/M2 fixes)
+│   ├── main.tex                                  # Self-contained LaTeX manuscript (App. A M2 + App. B GO proofs)
 │   ├── main.pdf                                  # Compiled zero-warning PDF
 │   └── references.bib                            # Literature bibliography (2003–2024)
 ├── proofs/
 │   ├── 01_uniform_finiteness/DEPENDENCY_MAP.md   # Axiom-to-theorem DAG + audit verification ledger
-│   ├── 02_threshold_23over18/OVERVIEW.md         # Companion Paper 2 plan (P9-5 / P9-23)
-│   └── 03_structural_and_barriers/OVERVIEW.md    # Audit-GO structural closures & S(K_{p,q})/GH(2,2) barriers
+│   ├── 02_threshold_23over18/OVERVIEW.md         # Companion Paper 2 link & audit-scope note
+│   └── 03_structural_and_barriers/
+│       ├── OVERVIEW.md                           # Summary table & S(K_{p,q})/GH(2,2) barriers
+│       └── TIER2_GO_PROOFS.md                    # Complete proofs of all 4 GO structural closures + Pair-Master
 └── verifiers/
+    ├── CODEX_CORE_PAYLOAD_SPEC.md                # Embedded data & base32+lzma census spec for ufin_01 (m7)
     ├── ufin_01_codex_core_verify.py              # Tier 1: g >= 8 & global counts (codex_p9 §§4, 9)
     ├── ufin_02_pbc_verify.py                     # Tier 1: PBC-1, PBC-2M, PBC-3D / G4-MarkTree
     ├── ufin_03_gap_constants_verify.py           # Tier 1: V23_split & 24-row constants

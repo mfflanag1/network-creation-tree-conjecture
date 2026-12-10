@@ -1079,8 +1079,9 @@ def section_K():
           'relocation already improving at alpha = W', thr23 == Fr(7, 4) and s2['SWP'] >= 0 and s2['BUY'] >= 0
           and s2['REL'] < 0, str((thr23, s2)))
     # P9-5 regime (alpha = 4W/3): with a small positive relay weight S(K33) survives every single-edge
-    # move but not relocation, so a real-weight girth-8 exclusion at 4W/3 must use relocation rows
-    # (the P9-5 cycle certificates do: drop two rim edges + chord). With unit weights DEL already fails.
+    # move, so a real-weight exclusion at 4W/3 must use a two-edge move: relocation (checked here) or the
+    # price-neutral 'clone' 2-swap (sell both, rebuy parallel to a disjoint relay; gains 2 x relay weight,
+    # not enumerated here). The P9-5 cycle certificates use two-edge rows. With unit weights DEL already fails.
     wt = [Fr(1)] * 6 + [Fr(1, 1000)] * 9
     st = deviation_slacks(n, edges, own, wt, Fr(4, 3) * sum(wt))
     su = deviation_slacks(n, edges, own, w1, Fr(4, 3) * sum(w1))

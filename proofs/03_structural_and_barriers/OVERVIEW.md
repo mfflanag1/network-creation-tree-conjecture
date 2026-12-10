@@ -1,13 +1,13 @@
 # Audit-GO Structural Closures & Multi-Edge Sharpness Barriers
 
-## 1. Audit-GO Structural Closures (Zero Unbounded Cutoff — Bundled in `verifiers/struct_*.py`)
+## 1. Audit-GO Structural Closures (Full Proofs in `TIER2_GO_PROOFS.md` & `paper/main.tex` Appendix B)
 
-Only structural theorems receiving an **unconditional GO** in the hostile audit (`claude_full_audit/FULL_PROOF_AUDIT.md`) are bundled in this release. All hold for **arbitrary positive real vertex weights $w(z) > 0$** and **arbitrary edge ownership** at **all $\alpha \ge W$**:
+Only structural theorems receiving an **unconditional GO** in the hostile audit are bundled in this release. Complete self-contained written proofs (including `G4-Dist` and `G4-Pair-Master`) are provided in [`TIER2_GO_PROOFS.md`](TIER2_GO_PROOFS.md) and Appendix B of `paper/main.tex`. All hold for **arbitrary positive real vertex weights $w(z) > 0$** and **arbitrary edge ownership** at **all $\alpha \ge W$**:
 
 | Module | Audited GO Theorems | Scope & Basis |
 | :--- | :--- | :--- |
-| `verifiers/struct_01_g4_subw_bip_verify.py` | **`G4-SubW`** (all blocks with average degree $\bar{d}(H) \ge 4$; and $\bar{d} \ge 2t + 2$ at $\alpha \ge W/t$) & **`BIP-G4`** (all bipartite blocks with $\delta(H) \ge 3$) | All $\alpha \ge W$, all $w > 0$. Independently verified on `42,899` G4 deviation cases + all `2,614` labelled bipartite $\delta \ge 3$ graphs ($n \le 9$) + `400` random graphs ($n \le 60$). |
-| `verifiers/struct_02_cubic_bi_vt_verify.py` | **`ET-Bip-Cubic-intPM`** (all bi-transitive bipartite cubic blocks) & **`VT-Cubic-intPM-D<=5`** (all vertex-transitive cubic blocks of $D \le 5$) | All $\alpha \ge W$, all $w > 0$. Hand proofs & `G4-Pair-Master` re-derived line by line; `w(u) + w(v) > 0` respects the $S(K_{p,q})$ barrier. |
+| `verifiers/struct_01_g4_subw_bip_verify.py` | **`G4-SubW`** (all blocks with average degree $\bar{d}(H) \ge 4$, a corollary of $|E| \le 2N - 2$; and $\bar{d} \ge 2t + 2$ at $\alpha \ge W/t$) & **`BIP-G4`** (all bipartite blocks with $\delta(H) \ge 3$) | All $\alpha \ge W$, all $w > 0$. Independently verified on `42,899` G4 deviation cases + all `2,614` labelled bipartite $\delta \ge 3$ graphs ($n \le 9$) + `400` random graphs ($n \le 60$). |
+| `verifiers/struct_02_cubic_bi_vt_verify.py` | **`ET-Bip-Cubic-intPM`** (all bi-transitive bipartite cubic blocks) & **`VT-Cubic-intPM-D<=5`** (all vertex-transitive cubic blocks of $D \le 5$, a finite family $N \le 94$) | All $\alpha \ge W$, all $w > 0$. Hand proofs & `G4-Pair-Master` re-derived line by line (verifier checks benchmark galleries & negative controls); `w(u) + w(v) > 0` respects the $S(K_{p,q})$ barrier. |
 
 *(Excluded from this release by audit discipline: `W12-2` was removed as **NO-GO** because its Step 1 invoked `W12-1b` / retracted `W3S-2c`; `VT-G4`, `G4-Girth2Dm1-All`, and `Theorem 4Ear-Univ` were held out as **CONDITIONAL GO** pending standalone remediation of minor verifier/scope items documented in `FULL_PROOF_AUDIT.md` §§5.2–5.3.)*
 
